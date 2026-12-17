@@ -117,11 +117,18 @@ function renderCharts() {
       series: [
         {
           type: 'pie',
-          radius: ['42%', '68%'],
+          radius: ['34%', '68%'],
           center: ['50%', '43%'],
           itemStyle: { borderColor: '#fff', borderWidth: 2 },
           color: ['#0a5eb0', '#147a53', '#d9822b', '#4a5a6e'],
-          label: { show: true, position: 'inside', formatter: '{d}%', color: '#fff', fontSize: 11, fontWeight: 700 },
+          label: {
+            show: true,
+            position: 'inside',
+            formatter: (p: { percent: number }) => `${Math.round(p.percent)}%`,
+            color: '#fff',
+            fontSize: 12,
+            fontWeight: 700
+          },
           labelLine: { show: false },
           data: data.value.deptShares
         }
