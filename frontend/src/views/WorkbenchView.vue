@@ -1,14 +1,42 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import { fetchSystemOverview, type DomainCard } from '@/api/servMarket'
-import { AlertTriangle, ArrowRight, Layers } from 'lucide-vue-next'
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  Cpu,
+  FileSignature,
+  Radio,
+  Sparkles,
+  Wallet
+} from 'lucide-vue-next'
 
 const router = useRouter()
+const auth = useAuthStore()
 const systemName = ref('重庆水泵厂营销及服务一体化管理系统')
 const overdueArCount = ref(0)
 const domains = ref<DomainCard[]>([])
 const loading = ref(true)
+
+const todayLabel = computed(() => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+})
+
+const quickActions = [
+  { title: '四级合同审批与台账', desc: '发起销售合同、配置多级会签与附件归档', to: '/member3/contracts', code: '4.3.1', icon: FileSignature },
+  { title: '生产执行动态追踪', desc: '更新设计/采购/生产/制造/装配五阶段进度', to: '/member3/execution', code: '4.3.2', icon: Cpu },
+  { title: '应收账款 FIFO 核销', desc: '模拟并执行多期次先到先核与欠款自动联动', to: '/member3/receivables', code: '4.5', icon: Wallet },
+  { title: '经营决策 BI 指挥大屏', desc: '六维实时透视业绩趋势、账龄分布与降库率', to: '/member3/bi', code: 'BI', icon: BarChart3 },
+  { title: '客户档案与协同底座', desc: '查阅客户 360° 全景、片区调动与公司政策', to: '/member1', code: '4.1/7/8', icon: Building2 },
+  { title: '售前报价与售后监控', desc: '进入 7 参数降库选型或远程设备状态监控', to: '/member2', code: '4.2/4.6', icon: Briefcase }
+]
 
 onMounted(async () => {
   try {
@@ -24,67 +52,115 @@ onMounted(async () => {
 
 <template>
   <div class="workbench">
-    <section class="banner panel">
-      <div>
-        <div class="banner-eyebrow mono">END-TO-END LIFECYCLE BUS · 4-MEMBER COLLABORATION TRUNK</div>
-        <h2 class="banner-title">{{ systemName }}</h2>
-        <p class="banner-sub">
-          全组共用的Spring Boot 3.5+Spring Data JPA与Vue 3工程主干已就绪。各成员在独立包路径下并行开发，统一通过契约接口联调。
-        </p>
-      </div>
-      <div v-if="overdueArCount > 0" class="alert-strip" @click="router.push('/member3/receivables')">
-        <AlertTriangle :size="16" />
-        <span>当前存在 <strong class="mono">{{ overdueArCount }}</strong> 笔逾期应收账款待催收</span>
-        <ArrowRight :size="14" />
+    <!-- Executive Command Hero -->
+    <section class="hero-deck">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="hero-meta mono">
+            <span class="live-chip"><i class="dot"></i> OPERATIONS ONLINE</span>
+            <span>{{ todayLabel }}</span>
+            <span>·</span>
+            <span>{{ auth.user?.deptName || '总部管理中心' }} / {{ auth.user?.areaName || '全厂' }}</span>
+          </div>
+          <h2 class="hero-title">欢迎回来，{{ auth.user?.realName || '管理员' }}</h2>
+          <p class="hero-sub">
+            {{ systemName }} — 实时汇聚售前商机转化、合同四级会签、应收自动核销与 4S 远程设备运维状态。
+          </p>
+        </div>
+
+        <div class="hero-right">
+          <button
+            v-if="overdueArCount > 0"
+            type="button"
+            class="alert-pill"
+            @click="router.push('/member3/receivables')"
+          >
+            <AlertTriangle :size="16" />
+            <div class="ap-text">
+              <span>存在 <strong class="mono">{{ overdueArCount }}</strong> 笔逾期应收待催收</span>
+              <small>点击进入 FIFO 核销与逾期看板</small>
+            </div>
+            <ArrowRight :size="15" />
+          </button>
+          <div v-else class="nominal-pill">
+            <CheckCircle2 :size="16" />
+            <span>全厂账款与履约指标均处于受控区间</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="pipeline">
-      <div
-        v-for="(item, idx) in domains"
-        :key="item.member"
-        class="domain-card panel"
-        :class="{ highlight: item.member === '成员3' }"
-        @click="router.push(item.route)"
-      >
-        <div class="card-top">
-          <span class="mono step-tag">STAGE 0{{ idx + 1 }} · {{ item.member }}</span>
-          <span class="badge" :class="item.member === '成员3' ? 'badge-ok' : 'badge-info'">{{ item.status }}</span>
+    <!-- 4-Stage End-to-End Value Chain Pipeline -->
+    <section class="sec-wrap">
+      <div class="sec-head">
+        <div>
+          <h3 class="sec-title">四域协同业务链路</h3>
+          <p class="sec-sub">从客户建档、售前报价降库到合同履约回款与售后 4S 监控的完整闭环</p>
         </div>
-        <div class="domain-code mono">{{ item.code }}</div>
-        <h3 class="domain-title">{{ item.title }}</h3>
-        <div class="metric-row">
-          <span class="metric-label">{{ item.metricLabel }}</span>
-          <span class="metric-val mono">{{ item.metricValue }}</span>
-        </div>
-        <div class="card-action">
-          <span>进入模块视图</span>
-          <ArrowRight :size="14" />
-        </div>
+        <span class="mono hint-kbd">按 Ctrl + K 快速跳转任意模块</span>
+      </div>
+
+      <div class="pipeline">
+        <article
+          v-for="(item, idx) in domains"
+          :key="item.member"
+          class="domain-card panel"
+          :class="{ highlight: item.member === '成员3' || item.status.includes('上线') }"
+          @click="router.push(item.route)"
+        >
+          <div class="card-top">
+            <span class="mono step-tag">0{{ idx + 1 }} · {{ item.member }}</span>
+            <span class="badge" :class="item.status.includes('上线') || item.member === '成员3' ? 'badge-ok' : 'badge-info'">
+              {{ item.status }}
+            </span>
+          </div>
+
+          <div class="domain-code mono">{{ item.code }}</div>
+          <h4 class="domain-title">{{ item.title }}</h4>
+
+          <div class="metric-row">
+            <span class="metric-label">{{ item.metricLabel }}</span>
+            <strong class="metric-val mono">{{ item.metricValue }}</strong>
+          </div>
+
+          <div class="card-action">
+            <span>进入工作区</span>
+            <ArrowRight :size="14" class="arrow-ic" />
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="panel guide-panel">
-      <div class="guide-head">
-        <Layers :size="16" />
-        <h3>主干架构与并行接入说明</h3>
+    <!-- Executive Quick Operations Matrix -->
+    <section class="panel ops-panel">
+      <div class="ops-head">
+        <div class="ops-title-row">
+          <Sparkles :size="16" class="ops-ic" />
+          <h3>高频业务快捷入口</h3>
+        </div>
+        <div class="ops-tag mono"><Radio :size="13" /> 实时联动数据底座</div>
       </div>
-      <div class="guide-grid">
-        <div class="guide-item">
-          <div class="g-title">后端分域（Spring Boot + JPA）</div>
-          <div class="g-body mono">com.cqpb.servmarket.member{1..4}</div>
-          <p class="g-note">统一继承BaseAuditableEntity，使用Spring Data JPA Repository，默认H2 MySQL兼容模式零配置启动。</p>
-        </div>
-        <div class="guide-item">
-          <div class="g-title">前端分域（Vue 3 + TypeScript）</div>
-          <div class="g-body mono">frontend/src/views/member{1..4}</div>
-          <p class="g-note">严格禁用JSP，复用全局工业设计Tokens与Axios JWT拦截器，各成员仅在各自视图目录与路由组内扩展。</p>
-        </div>
-        <div class="guide-item">
-          <div class="g-title">成员3核心主干已打通</div>
-          <div class="g-body mono">/api/member3/{contracts,ar,bi}</div>
-          <p class="g-note">已建好7张JPA核心表、预置重泵业务数据与实时BI统计，下一步将重点把4.3/4.5/BI打磨至极致水准。</p>
-        </div>
+
+      <div class="ops-grid">
+        <button
+          v-for="act in quickActions"
+          :key="act.title"
+          type="button"
+          class="ops-tile"
+          @click="router.push(act.to)"
+        >
+          <div class="ot-icon">
+            <component :is="act.icon" :size="17" />
+          </div>
+          <div class="ot-body">
+            <div class="ot-top">
+              <span class="ot-name">{{ act.title }}</span>
+              <span class="ot-code mono">{{ act.code }}</span>
+            </div>
+            <p class="ot-desc">{{ act.desc }}</p>
+          </div>
+        </button>
       </div>
     </section>
   </div>
@@ -94,11 +170,33 @@ onMounted(async () => {
 .workbench {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
-.banner {
-  padding: 22px 24px;
+.hero-deck {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 86% 15%, rgba(217, 119, 6, 0.22), transparent 36%),
+    radial-gradient(circle at 20% 90%, rgba(15, 92, 215, 0.36), transparent 48%),
+    linear-gradient(135deg, #0b1220 0%, #12233f 62%, #0e356d 100%);
+  color: #f8fafc;
+  padding: 26px 28px;
+  box-shadow: 0 12px 32px -12px rgba(11, 18, 32, 0.35);
+}
+
+.hero-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -106,37 +204,127 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
-.banner-eyebrow {
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-hydraulic);
-  letter-spacing: 0.08em;
-  margin-bottom: 6px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
-.banner-title {
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.hero-title {
   margin: 0 0 6px;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
 }
 
-.banner-sub {
+.hero-sub {
   margin: 0;
   font-size: 13px;
-  color: var(--ink-secondary);
+  color: #cbd5e1;
+  max-width: 660px;
 }
 
-.alert-strip {
+.alert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(200, 30, 30, 0.22);
+  border: 1px solid rgba(252, 165, 165, 0.36);
+  color: #fee2e2;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.alert-pill:hover {
+  background: rgba(200, 30, 30, 0.32);
+  transform: translateY(-1px);
+}
+
+.ap-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.ap-text small {
+  font-size: 11px;
+  color: #fecaca;
+}
+
+.nominal-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--signal-crimson-soft);
-  border: 1px solid #f4c6c6;
-  color: var(--signal-crimson);
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(110, 231, 183, 0.3);
+  color: #a7f3d0;
   font-size: 13px;
-  cursor: pointer;
+}
+
+.sec-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sec-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.sec-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.hint-kbd {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: #fff;
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-muted);
 }
 
 .pipeline {
@@ -150,16 +338,34 @@ onMounted(async () => {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.domain-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--border-hairline);
+  transition: background-color 0.18s ease;
+}
+
+.domain-card.highlight::before {
+  background: linear-gradient(90deg, var(--accent-hydraulic), #38bdf8);
 }
 
 .domain-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent-hydraulic);
+  transform: translateY(-3px);
+  border-color: #93c5fd;
+  box-shadow: var(--shadow-card-hover);
 }
 
-.domain-card.highlight {
-  border-top: 3px solid var(--accent-hydraulic);
+.domain-card:hover::before {
+  background: linear-gradient(90deg, var(--accent-hydraulic), var(--accent-brass));
 }
 
 .card-top {
@@ -173,11 +379,11 @@ onMounted(async () => {
 .step-tag {
   font-size: 11px;
   color: var(--ink-muted);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .domain-code {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--accent-hydraulic);
   font-weight: 700;
   margin-bottom: 4px;
@@ -187,26 +393,29 @@ onMounted(async () => {
   margin: 0 0 14px;
   font-size: 15px;
   font-weight: 700;
+  color: var(--ink-primary);
 }
 
 .metric-row {
   margin-top: auto;
   padding: 10px 12px;
   background: var(--surface-subtle);
-  border-radius: 6px;
+  border: 1px solid #eef2f6;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
 .metric-label {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-secondary);
 }
 
 .metric-val {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink-primary);
 }
@@ -220,60 +429,134 @@ onMounted(async () => {
   color: var(--accent-hydraulic);
 }
 
-.guide-panel {
-  padding: 18px 22px;
+.arrow-ic {
+  transition: transform 0.16s ease;
 }
 
-.guide-head {
+.domain-card:hover .arrow-ic {
+  transform: translateX(3px);
+}
+
+.ops-panel {
+  padding: 18px 20px 20px;
+}
+
+.ops-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ops-title-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
-  color: var(--ink-primary);
 }
 
-.guide-head h3 {
+.ops-ic {
+  color: var(--accent-brass);
+}
+
+.ops-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
 }
 
-.guide-grid {
+.ops-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.ops-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
-.guide-item {
+.ops-tile {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   padding: 14px;
+  border-radius: 8px;
   border: 1px solid var(--border-hairline);
-  border-radius: 6px;
   background: var(--surface-subtle);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
 }
 
-.g-title {
-  font-size: 13px;
-  font-weight: 700;
+.ops-tile:hover {
+  background: #fff;
+  border-color: #93c5fd;
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.ot-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--accent-hydraulic-soft);
+  color: var(--accent-hydraulic);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ot-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.ot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   margin-bottom: 4px;
 }
 
-.g-body {
-  font-size: 12px;
-  color: var(--accent-hydraulic);
-  margin-bottom: 6px;
+.ot-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
 }
 
-.g-note {
-  margin: 0;
-  font-size: 12px;
+.ot-code {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #e2e8f0;
   color: var(--ink-secondary);
 }
 
-@media (max-width: 1120px) {
+.ot-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+@media (max-width: 1160px) {
   .pipeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .guide-grid {
+  .ops-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pipeline,
+  .ops-grid {
     grid-template-columns: 1fr;
   }
 }
