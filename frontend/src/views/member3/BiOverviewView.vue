@@ -113,15 +113,16 @@ function renderCharts() {
     const ch = echarts.init(deptEl.value)
     ch.setOption({
       tooltip: { trigger: 'item', formatter: '{b}: ¥{c} ({d}%)' },
-      legend: { bottom: 0 },
+      legend: { bottom: 2, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12 } },
       series: [
         {
           type: 'pie',
-          radius: ['48%', '74%'],
+          radius: ['42%', '68%'],
           center: ['50%', '43%'],
           itemStyle: { borderColor: '#fff', borderWidth: 2 },
           color: ['#0a5eb0', '#147a53', '#d9822b', '#4a5a6e'],
-          label: { formatter: '{b}\n{d}%', fontSize: 12 },
+          label: { show: true, position: 'inside', formatter: '{d}%', color: '#fff', fontSize: 11, fontWeight: 700 },
+          labelLine: { show: false },
           data: data.value.deptShares
         }
       ]
@@ -138,16 +139,23 @@ function renderCharts() {
       HIGH: '#d9532f',
       CRITICAL: '#c02a2a'
     }
+    const shortBucket = (b: string) =>
+      b.replace('已结清回款', '已结清').replace('未到期应收', '未到期').replace('逾期30天以上', '逾期30天+')
     const ch = echarts.init(agingEl.value)
     ch.setOption({
       tooltip: { trigger: 'axis' },
-      grid: { left: 52, right: 20, top: 24, bottom: 28 },
-      xAxis: { type: 'category', data: data.value.agingBuckets.map((b) => b.bucket) },
-      yAxis: { type: 'value', name: '万元' },
+      grid: { left: 50, right: 16, top: 34, bottom: 32 },
+      xAxis: {
+        type: 'category',
+        axisLabel: { interval: 0, fontSize: 11 },
+        data: data.value.agingBuckets.map((b) => shortBucket(b.bucket))
+      },
+      yAxis: { type: 'value', name: '万元', nameGap: 12 },
       series: [
         {
           type: 'bar',
-          barMaxWidth: 34,
+          barMaxWidth: 30,
+          label: { show: true, position: 'top', fontSize: 11, color: '#4a5a6e', formatter: (p: { value: number }) => (p.value > 0 ? p.value : '') },
           data: data.value.agingBuckets.map((b) => ({
             value: Number((b.amount / 10000).toFixed(2)),
             itemStyle: { color: riskColor[b.risk] || '#0a5eb0', borderRadius: [4, 4, 0, 0] }
@@ -276,7 +284,8 @@ onUnmounted(() => {
         <span class="k-lbl"><BarChart3 :size="13" /> 审批状态分布</span>
         <div class="mini-dist">
           <span v-for="ad in data.approvalDist" :key="ad.code" class="md-pill">
-            {{ ad.label.slice(0, 2) }} <strong class="mono">{{ ad.count }}</strong>
+            {{ ad.code === 'DRAFT' ? '草稿' : ad.code === 'PENDING' ? '审批中' : ad.code === 'APPROVED' ? '已审结' : '已驳回' }}
+            <strong class="mono">{{ ad.count }}</strong>
           </span>
         </div>
       </div>

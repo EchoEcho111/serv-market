@@ -485,9 +485,9 @@ onMounted(async () => {
           <table class="data-table compact">
             <thead>
               <tr>
-                <th style="width: 90px">类型</th>
-                <th>产品型号</th>
-                <th>产品类型</th>
+                <th style="width: 72px">类型</th>
+                <th style="width: 120px">产品型号</th>
+                <th style="width: 118px">产品类型</th>
                 <th>产品名称</th>
                 <th style="width: 75px">数量</th>
                 <th style="width: 120px">单价(元)</th>

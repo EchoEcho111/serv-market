@@ -43,10 +43,21 @@ class ServMarketApplicationTests {
         String token = node.path("data").path("token").asText();
         assertThat(token).isNotBlank();
 
-        mockMvc.perform(get("/api/member3/contracts")
+        String listJson = mockMvc.perform(get("/api/member3/contracts")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.records.length()").value(6));
+                .andExpect(jsonPath("$.data.records.length()").value(6))
+                .andReturn().getResponse().getContentAsString();
+
+        // 非事务环境实测合同详情序列化（防止 open-in-view=false 出现 LazyInitializationException）
+        long firstId = objectMapper.readTree(listJson).path("data").path("records").get(0).path("id").asLong();
+        mockMvc.perform(get("/api/member3/contracts/" + firstId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items").isArray())
+                .andExpect(jsonPath("$.data.perfRatios").isArray())
+                .andExpect(jsonPath("$.data.approvalNodes").isArray())
+                .andExpect(jsonPath("$.data.arPlans").isArray());
 
         mockMvc.perform(get("/api/member3/bi/full")
                         .header("Authorization", "Bearer " + token))

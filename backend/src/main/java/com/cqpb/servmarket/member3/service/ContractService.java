@@ -159,9 +159,9 @@ public class ContractService {
         m.put("attachmentStoredName", c.getAttachmentStoredName());
         m.put("remark", c.getRemark());
         m.put("approvalRound", c.getApprovalRound());
-        m.put("items", c.getItems());
-        m.put("perfRatios", c.getPerfRatios());
-        m.put("approvalNodes", c.getApprovalNodes());
+        m.put("items", c.getItems().stream().map(this::toItemMap).toList());
+        m.put("perfRatios", c.getPerfRatios().stream().map(this::toRatioMap).toList());
+        m.put("approvalNodes", c.getApprovalNodes().stream().map(this::toApprovalNodeMap).toList());
         m.put("execLogs", execLogRepository.findByContractIdOrderByCreatedAtDescIdDesc(c.getId()));
         m.put("arPlans", arPlanRepository.findByContractIdOrderByDueDateAscStageNoAsc(c.getId()));
         m.put("receipts", arReceiptRepository.findByContractIdOrderByReceiveDateDescIdDesc(c.getId()));
@@ -418,7 +418,7 @@ public class ContractService {
         execLogRepository.save(log);
 
         Map<String, Object> res = new LinkedHashMap<>();
-        res.put("execProgress", ep);
+        res.put("execProgress", toExecProgressMap(ep));
         res.put("execLogs", execLogRepository.findByContractIdOrderByCreatedAtDescIdDesc(c.getId()));
         return res;
     }
@@ -628,7 +628,62 @@ public class ContractService {
         m.put("currentLevel", c.getCurrentLevel());
         m.put("currentLevelName", LEVEL_NAMES.getOrDefault(c.getCurrentLevel(),
                 c.getCurrentLevel() != null && c.getCurrentLevel() >= 5 ? "终审通过" : "未提交"));
-        m.put("execProgress", c.getExecProgress());
+        m.put("execProgress", toExecProgressMap(c.getExecProgress()));
+        return m;
+    }
+
+    private Map<String, Object> toItemMap(ContractItem i) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", i.getId());
+        m.put("itemType", i.getItemType());
+        m.put("productModel", i.getProductModel());
+        m.put("productCategory", i.getProductCategory());
+        m.put("subCategory", i.getSubCategory());
+        m.put("productName", i.getProductName());
+        m.put("quantity", i.getQuantity());
+        m.put("unitPrice", i.getUnitPrice());
+        m.put("stagnant", i.getStagnant());
+        m.put("stagnantItemId", i.getStagnantItemId());
+        m.put("remark", i.getRemark());
+        return m;
+    }
+
+    private Map<String, Object> toRatioMap(ContractPerfRatio r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", r.getId());
+        m.put("leaderName", r.getLeaderName());
+        m.put("areaName", r.getAreaName());
+        m.put("ratioPercent", r.getRatioPercent());
+        return m;
+    }
+
+    private Map<String, Object> toApprovalNodeMap(ContractApprovalNode n) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", n.getId());
+        m.put("roundNo", n.getRoundNo());
+        m.put("levelOrder", n.getLevelOrder());
+        m.put("levelName", n.getLevelName());
+        m.put("approverUsername", n.getApproverUsername());
+        m.put("approverName", n.getApproverName());
+        m.put("status", n.getStatus());
+        m.put("opinion", n.getOpinion());
+        m.put("approveTime", n.getApproveTime());
+        return m;
+    }
+
+    private Map<String, Object> toExecProgressMap(ContractExecProgress ep) {
+        if (ep == null) return null;
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", ep.getId());
+        m.put("designStatus", ep.getDesignStatus());
+        m.put("purchaseStatus", ep.getPurchaseStatus());
+        m.put("productionStatus", ep.getProductionStatus());
+        m.put("manufactureStatus", ep.getManufactureStatus());
+        m.put("assemblyStatus", ep.getAssemblyStatus());
+        m.put("shipStatus", ep.getShipStatus());
+        m.put("overallPercent", ep.getOverallPercent());
+        m.put("milestoneNote", ep.getMilestoneNote());
+        m.put("updatedAt", ep.getUpdatedAt());
         return m;
     }
 }
