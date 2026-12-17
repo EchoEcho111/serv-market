@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ArReceiptRepository extends JpaRepository<ArReceipt, Long> {
     List<ArReceipt> findByContractIdOrderByReceiveDateDescIdDesc(Long contractId);
+    List<ArReceipt> findAllByOrderByReceiveDateDescIdDesc();
 }

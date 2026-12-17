@@ -4,11 +4,13 @@ import com.cqpb.servmarket.common.entity.BaseAuditableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Getter
 @Setter
@@ -27,6 +29,9 @@ public class ArPlan extends BaseAuditableEntity {
 
     @Column(name = "contract_name", nullable = false, length = 160)
     private String contractName;
+
+    @Column(name = "customer_id")
+    private Long customerId;
 
     @Column(name = "customer_name", nullable = false, length = 128)
     private String customerName;
@@ -59,8 +64,32 @@ public class ArPlan extends BaseAuditableEntity {
     private String ownerName;
 
     @Column(name = "ar_status", nullable = false, length = 24)
-    private String arStatus = "UNPAID";
+    private String arStatus = "UNPAID"; // UNPAID / PARTIAL / PAID / OVERDUE
+
+    @Column(name = "last_modified_by", length = 64)
+    private String lastModifiedBy;
+
+    @Column(name = "last_modified_reason", length = 255)
+    private String lastModifiedReason;
 
     @Column(length = 255)
     private String remark;
+
+    @Transient
+    public BigDecimal getUnpaidAmount() {
+        if (dueAmount == null) return BigDecimal.ZERO;
+        BigDecimal paid = paidAmount == null ? BigDecimal.ZERO : paidAmount;
+        BigDecimal diff = dueAmount.subtract(paid);
+        return diff.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : diff;
+    }
+
+    @Transient
+    public long getOverdueDays() {
+        if ("PAID".equals(arStatus) || dueDate == null) return 0;
+        LocalDate today = LocalDate.now();
+        if (dueDate.isBefore(today) && getUnpaidAmount().compareTo(BigDecimal.ZERO) > 0) {
+            return ChronoUnit.DAYS.between(dueDate, today);
+        }
+        return 0;
+    }
 }

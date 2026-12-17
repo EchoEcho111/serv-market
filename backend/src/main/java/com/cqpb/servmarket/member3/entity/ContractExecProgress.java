@@ -33,11 +33,11 @@ public class ContractExecProgress {
     @Column(name = "design_status", nullable = false, length = 32)
     private String designStatus = "未开始";
 
-    @Column(name = "production_status", nullable = false, length = 32)
-    private String productionStatus = "未开始";
-
     @Column(name = "purchase_status", nullable = false, length = 32)
     private String purchaseStatus = "未开始";
+
+    @Column(name = "production_status", nullable = false, length = 32)
+    private String productionStatus = "未开始";
 
     @Column(name = "manufacture_status", nullable = false, length = 32)
     private String manufactureStatus = "未开始";
@@ -45,8 +45,14 @@ public class ContractExecProgress {
     @Column(name = "assembly_status", nullable = false, length = 32)
     private String assemblyStatus = "未开始";
 
+    @Column(name = "ship_status", nullable = false, length = 32)
+    private String shipStatus = "未发货";
+
     @Column(name = "overall_percent", nullable = false)
     private Integer overallPercent = 0;
+
+    @Column(name = "milestone_note", length = 512)
+    private String milestoneNote;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();

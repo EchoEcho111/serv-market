@@ -46,12 +46,12 @@ class ServMarketApplicationTests {
         mockMvc.perform(get("/api/member3/contracts")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(4));
+                .andExpect(jsonPath("$.data.records.length()").value(6));
 
-        mockMvc.perform(get("/api/member3/bi/overview")
+        mockMvc.perform(get("/api/member3/bi/full")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.contractCount").value(4))
-                .andExpect(jsonPath("$.data.overduePlanCount").value(2));
+                .andExpect(jsonPath("$.data.kpis.contractCount").value(6))
+                .andExpect(jsonPath("$.data.kpis.overduePlanCount").value(3));
     }
 }

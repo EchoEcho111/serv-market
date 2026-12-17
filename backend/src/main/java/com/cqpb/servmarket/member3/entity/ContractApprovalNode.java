@@ -30,6 +30,9 @@ public class ContractApprovalNode {
     @JoinColumn(name = "contract_id", nullable = false)
     private Contract contract;
 
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo = 1;
+
     @Column(name = "level_order", nullable = false)
     private Integer levelOrder;
 
@@ -43,7 +46,7 @@ public class ContractApprovalNode {
     private String approverName;
 
     @Column(nullable = false, length = 24)
-    private String status = "WAITING";
+    private String status = "WAITING"; // WAITING / APPROVED / REJECTED
 
     @Column(length = 512)
     private String opinion;

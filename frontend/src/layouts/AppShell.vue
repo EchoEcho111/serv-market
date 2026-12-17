@@ -7,10 +7,12 @@ import {
   Activity,
   BarChart3,
   Briefcase,
+  Cpu,
   Database,
   FileSignature,
   LayoutGrid,
   LogOut,
+  RefreshCw,
   Wallet,
   Wrench
 } from 'lucide-vue-next'
@@ -20,6 +22,17 @@ const router = useRouter()
 const auth = useAuthStore()
 const healthStack = ref('连接后端中...')
 const healthUp = ref(false)
+const switching = ref(false)
+
+const rolePresets = [
+  { username: 'admin', label: '管理员 (admin)' },
+  { username: 'sales_clerk', label: '销售内勤 · 刘晓梅' },
+  { username: 'area_mgr', label: '①片区负责人 · 李明远' },
+  { username: 'area_mgr2', label: '①片区负责人 · 周志强' },
+  { username: 'dept_mgr', label: '②部门负责人 · 王建军' },
+  { username: 'exec_lead', label: '③公司领导 · 张国华' },
+  { username: 'cfo', label: '④财务总监 · 陈淑芬' }
+]
 
 const navGroups = [
   {
@@ -41,11 +54,12 @@ const navGroups = [
     ]
   },
   {
-    label: '成员3 · 合同与资金（核心）',
+    label: '成员3 · 合同资金与决策',
     items: [
-      { to: '/member3/contracts', title: '合同履约与四级审批', code: '4.3', icon: FileSignature },
-      { to: '/member3/receivables', title: '应收账款与核销预警', code: '4.5', icon: Wallet },
-      { to: '/member3/bi', title: '决策分析BI看板', code: 'BI', icon: BarChart3 }
+      { to: '/member3/contracts', title: '合同管理与四级审批', code: '4.3.1', icon: FileSignature },
+      { to: '/member3/execution', title: '合同生产执行动态', code: '4.3.2', icon: Cpu },
+      { to: '/member3/receivables', title: '应收账款与FIFO核销', code: '4.5', icon: Wallet },
+      { to: '/member3/bi', title: '经营决策BI指挥大屏', code: 'BI', icon: BarChart3 }
     ]
   },
   {
@@ -59,6 +73,20 @@ const navGroups = [
 function handleLogout() {
   auth.logout()
   router.push('/login')
+}
+
+async function handleRoleSwitch(e: Event) {
+  const target = e.target as HTMLSelectElement
+  const nextUser = target.value
+  if (!nextUser || nextUser === auth.user?.username) return
+  switching.value = true
+  try {
+    await auth.login(nextUser, '123456')
+    // 刷新当前视图使待我审批与角色权限即时生效
+    router.go(0)
+  } finally {
+    switching.value = false
+  }
 }
 
 onMounted(async () => {
@@ -80,7 +108,7 @@ onMounted(async () => {
         <div class="brand-mark mono">CQPB</div>
         <div>
           <div class="brand-title">重泵营销服务一体化</div>
-          <div class="brand-sub mono">SERV-MARKET · TRUNK</div>
+          <div class="brand-sub mono">SPRING BOOT · JPA</div>
         </div>
       </div>
 
@@ -119,12 +147,18 @@ onMounted(async () => {
           <h1 class="page-title">{{ route.meta.title }}</h1>
         </div>
         <div class="topbar-right">
+          <div class="role-switcher" title="答辩演示专用：一键切换审批角色">
+            <RefreshCw :size="13" :class="{ spin: switching }" />
+            <select class="role-select" :value="auth.user?.username" :disabled="switching" @change="handleRoleSwitch">
+              <option v-for="r in rolePresets" :key="r.username" :value="r.username">{{ r.label }}</option>
+            </select>
+          </div>
           <div class="telemetry-pill" :class="{ online: healthUp }">
             <Activity :size="13" />
             <span class="mono">{{ healthStack }}</span>
           </div>
           <a class="swagger-link mono" href="http://localhost:8080/swagger-ui.html" target="_blank" rel="noreferrer">
-            Swagger API ↗
+            Swagger ↗
           </a>
         </div>
       </header>
@@ -137,230 +171,38 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.shell {
-  display: grid;
-  grid-template-columns: 256px 1fr;
-  min-height: 100vh;
-}
-
-.rail {
-  background: var(--rail-bg);
-  color: #dce4ee;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #0a1019;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 18px 16px;
-  border-bottom: 1px solid var(--rail-border);
-}
-
-.brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #0a5eb0, #0d74d6);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  display: grid;
-  place-items: center;
-}
-
-.brand-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #f4f7fb;
-  letter-spacing: 0.01em;
-}
-
-.brand-sub {
-  font-size: 10px;
-  color: #7d92ab;
-  letter-spacing: 0.06em;
-}
-
-.nav {
-  flex: 1;
-  padding: 14px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  overflow-y: auto;
-}
-
-.nav-group-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: #6d8199;
-  padding: 0 10px 6px;
-  letter-spacing: 0.03em;
-}
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 6px;
-  color: #b7c6d8;
-  text-decoration: none;
-  font-size: 13px;
-  border-left: 2px solid transparent;
-  transition: all 0.15s ease;
-}
-
-.nav-item:hover {
-  background: var(--rail-elevated);
-  color: #ffffff;
-}
-
-.nav-item.active {
-  background: rgba(10, 94, 176, 0.22);
-  color: #ffffff;
-  border-left-color: var(--accent-brass);
-  font-weight: 600;
-}
-
-.nav-text {
-  flex: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.nav-code {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #9cb2cb;
-}
-
-.nav-item.active .nav-code {
-  background: rgba(217, 130, 43, 0.24);
-  color: #f7c38a;
-}
-
-.rail-footer {
-  padding: 12px 14px;
-  border-top: 1px solid var(--rail-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.user-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: #f0f4f8;
-}
-
-.user-meta {
-  font-size: 11px;
-  color: #8297b0;
-}
-
-.logout-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  border: 1px solid var(--rail-border);
-  background: transparent;
-  color: #9db0c6;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-
-.logout-btn:hover {
-  background: rgba(192, 42, 42, 0.2);
-  color: #ffb4b4;
-}
-
-.main-wrap {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.topbar {
-  height: 58px;
-  background: var(--surface-panel);
-  border-bottom: 1px solid var(--border-hairline);
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.module-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--accent-hydraulic-soft);
-  color: var(--accent-hydraulic);
-}
-
-.page-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink-primary);
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.telemetry-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  background: var(--signal-crimson-soft);
-  color: var(--signal-crimson);
-}
-
-.telemetry-pill.online {
-  background: var(--signal-emerald-soft);
-  color: var(--signal-emerald);
-}
-
-.swagger-link {
-  font-size: 12px;
-  color: var(--accent-hydraulic);
-  text-decoration: none;
-  padding: 4px 10px;
-  border: 1px solid var(--border-hairline);
-  border-radius: 4px;
-}
-
-.swagger-link:hover {
-  background: var(--accent-hydraulic-soft);
-}
-
-.content {
-  padding: 22px 24px 32px;
-  max-width: 1440px;
-  width: 100%;
-}
+.shell { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
+.rail { background: var(--rail-bg); color: #dce4ee; display: flex; flex-direction: column; border-right: 1px solid #0a1019; position: sticky; top: 0; height: 100vh; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 18px 16px; border-bottom: 1px solid var(--rail-border); }
+.brand-mark { width: 38px; height: 38px; border-radius: 6px; background: linear-gradient(135deg, #0a5eb0, #0d74d6); color: #fff; font-weight: 700; font-size: 11px; letter-spacing: 0.04em; display: grid; place-items: center; }
+.brand-title { font-size: 14px; font-weight: 700; color: #f4f7fb; }
+.brand-sub { font-size: 10px; color: #7d92ab; letter-spacing: 0.06em; }
+.nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.nav-group-title { font-size: 11px; font-weight: 600; color: #6d8199; padding: 0 10px 6px; letter-spacing: 0.03em; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 6px; color: #b7c6d8; text-decoration: none; font-size: 13px; border-left: 2px solid transparent; transition: all 0.15s ease; }
+.nav-item:hover { background: var(--rail-elevated); color: #fff; }
+.nav-item.active { background: rgba(10, 94, 176, 0.24); color: #fff; border-left-color: var(--accent-brass); font-weight: 600; }
+.nav-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-code { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: #9cb2cb; }
+.nav-item.active .nav-code { background: rgba(217, 130, 43, 0.24); color: #f7c38a; }
+.rail-footer { padding: 12px 14px; border-top: 1px solid var(--rail-border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.user-name { font-size: 13px; font-weight: 600; color: #f0f4f8; }
+.user-meta { font-size: 11px; color: #8297b0; }
+.logout-btn { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--rail-border); background: transparent; color: #9db0c6; cursor: pointer; display: grid; place-items: center; }
+.logout-btn:hover { background: rgba(192, 42, 42, 0.22); color: #ffb4b4; }
+.main-wrap { display: flex; flex-direction: column; min-width: 0; }
+.topbar { position: sticky; top: 0; z-index: 20; height: 58px; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-hairline); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.module-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--accent-hydraulic-soft); color: var(--accent-hydraulic); }
+.page-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink-primary); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.role-switcher { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface-subtle); color: var(--ink-secondary); }
+.role-select { border: none; background: transparent; font-size: 12px; font-weight: 600; color: var(--ink-primary); outline: none; cursor: pointer; }
+.spin { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.telemetry-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; background: var(--signal-crimson-soft); color: var(--signal-crimson); }
+.telemetry-pill.online { background: var(--signal-emerald-soft); color: var(--signal-emerald); }
+.swagger-link { font-size: 12px; color: var(--accent-hydraulic); text-decoration: none; padding: 4px 10px; border: 1px solid var(--border-hairline); border-radius: 4px; }
+.swagger-link:hover { background: var(--accent-hydraulic-soft); }
+.content { padding: 20px 24px 36px; max-width: 1480px; width: 100%; }
 </style>

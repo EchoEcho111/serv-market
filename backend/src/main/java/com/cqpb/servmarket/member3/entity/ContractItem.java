@@ -54,6 +54,9 @@ public class ContractItem {
     @Column(name = "is_stagnant", nullable = false)
     private Boolean stagnant = false;
 
+    @Column(name = "stagnant_item_id")
+    private Long stagnantItemId;
+
     @Column(length = 255)
     private String remark;
 }

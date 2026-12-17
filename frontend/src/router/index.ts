@@ -38,19 +38,25 @@ const router = createRouter({
           path: 'member3/contracts',
           name: 'member3-contracts',
           component: () => import('@/views/member3/ContractListView.vue'),
-          meta: { title: '合同管理与审批（成员3）', moduleCode: '4.3' }
+          meta: { title: '合同基本信息与四级审批', moduleCode: '4.3.1' }
+        },
+        {
+          path: 'member3/execution',
+          name: 'member3-execution',
+          component: () => import('@/views/member3/ContractExecutionView.vue'),
+          meta: { title: '合同生产执行动态追踪', moduleCode: '4.3.2' }
         },
         {
           path: 'member3/receivables',
           name: 'member3-receivables',
           component: () => import('@/views/member3/ReceivablesView.vue'),
-          meta: { title: '应收账款管理（成员3）', moduleCode: '4.5' }
+          meta: { title: '应收账款与FIFO自动核销', moduleCode: '4.5' }
         },
         {
           path: 'member3/bi',
           name: 'member3-bi',
           component: () => import('@/views/member3/BiOverviewView.vue'),
-          meta: { title: '经营决策分析BI（成员3）', moduleCode: 'BI' }
+          meta: { title: '经营决策分析BI指挥大屏', moduleCode: 'BI' }
         },
         {
           path: 'member4',

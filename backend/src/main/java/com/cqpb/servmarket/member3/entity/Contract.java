@@ -9,6 +9,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -92,14 +93,23 @@ public class Contract extends BaseAuditableEntity {
     @Column(name = "attachment_name", length = 255)
     private String attachmentName;
 
+    @Column(name = "attachment_stored_name", length = 255)
+    private String attachmentStoredName;
+
     @Column(length = 512)
     private String remark;
 
     @Column(name = "approval_status", nullable = false, length = 32)
-    private String approvalStatus = "DRAFT";
+    private String approvalStatus = "DRAFT"; // DRAFT / PENDING / APPROVED / REJECTED
 
     @Column(name = "current_level", nullable = false)
-    private Integer currentLevel = 0;
+    private Integer currentLevel = 0; // 0未提交, 1片区, 2部门, 3公司领导, 4财务总监, 5已审结
+
+    @Column(name = "approval_round", nullable = false)
+    private Integer approvalRound = 0;
+
+    @Version
+    private Long version = 0L;
 
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ContractItem> items = new ArrayList<>();
@@ -108,7 +118,7 @@ public class Contract extends BaseAuditableEntity {
     private List<ContractPerfRatio> perfRatios = new ArrayList<>();
 
     @OneToMany(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @OrderBy("levelOrder ASC, id ASC")
+    @OrderBy("roundNo ASC, levelOrder ASC, id ASC")
     private List<ContractApprovalNode> approvalNodes = new ArrayList<>();
 
     @OneToOne(mappedBy = "contract", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
