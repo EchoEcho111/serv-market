@@ -24,15 +24,59 @@ const router = createRouter({
         },
         {
           path: 'member1',
-          name: 'member1',
-          component: () => import('@/views/member1/Member1PlaceholderView.vue'),
-          meta: { title: '基础信息与日常协同' }
+          redirect: '/member1/customers'
+        },
+        {
+          path: 'member1/customers',
+          name: 'member1-customers',
+          component: () => import('@/views/member1/Customer360View.vue'),
+          meta: { title: '客户档案与360°全景' }
+        },
+        {
+          path: 'member1/team-products',
+          name: 'member1-team-products',
+          component: () => import('@/views/member1/TeamProductView.vue'),
+          meta: { title: '团队调动与产品档案' }
+        },
+        {
+          path: 'member1/company-info',
+          name: 'member1-company-info',
+          component: () => import('@/views/member1/CompanyInfoView.vue'),
+          meta: { title: '公司信息与资料中心' }
+        },
+        {
+          path: 'member1/daily-oa',
+          name: 'member1-daily-oa',
+          component: () => import('@/views/member1/DailyOaView.vue'),
+          meta: { title: '营销去向与周报协同' }
         },
         {
           path: 'member2',
-          name: 'member2',
-          component: () => import('@/views/member2/Member2PlaceholderView.vue'),
-          meta: { title: '销售管理与价格本' }
+          redirect: '/member2/opportunities'
+        },
+        {
+          path: 'member2/opportunities',
+          name: 'member2-opportunities',
+          component: () => import('@/views/member2/OpportunityHubView.vue'),
+          meta: { title: '客户来访与销售机会' }
+        },
+        {
+          path: 'member2/pricing',
+          name: 'member2-pricing',
+          component: () => import('@/views/member2/PricingQuoteView.vue'),
+          meta: { title: '价格本与快速报价' }
+        },
+        {
+          path: 'member2/inventory',
+          name: 'member2-inventory',
+          component: () => import('@/views/member2/InventoryReduceView.vue'),
+          meta: { title: '销售库存与呆滞降库' }
+        },
+        {
+          path: 'member2/bids',
+          name: 'member2-bids',
+          component: () => import('@/views/member2/BidManageView.vue'),
+          meta: { title: '投标审批与总结归档' }
         },
         {
           path: 'member3/contracts',
@@ -60,9 +104,31 @@ const router = createRouter({
         },
         {
           path: 'member4',
-          name: 'member4',
-          component: () => import('@/views/member4/Member4PlaceholderView.vue'),
-          meta: { title: '售后4S与远程监控' }
+          redirect: '/member4/orders'
+        },
+        {
+          path: 'member4/orders',
+          name: 'member4-orders',
+          component: () => import('@/views/member4/AfterSalesOrderView.vue'),
+          meta: { title: '售后工单与闭环评价' }
+        },
+        {
+          path: 'member4/repairs',
+          name: 'member4-repairs',
+          component: () => import('@/views/member4/RepairAndReduceView.vue'),
+          meta: { title: '返厂维修与零件降库' }
+        },
+        {
+          path: 'member4/4s-hub',
+          name: 'member4-4s-hub',
+          component: () => import('@/views/member4/FourSHubView.vue'),
+          meta: { title: '4S设备台账与维保库' }
+        },
+        {
+          path: 'member4/iot-monitor',
+          name: 'member4-iot-monitor',
+          component: () => import('@/views/member4/IotMonitorView.vue'),
+          meta: { title: '远程监控与专家诊断' }
         }
       ]
     }

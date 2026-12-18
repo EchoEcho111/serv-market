@@ -10,8 +10,8 @@ import {
   Briefcase,
   Building2,
   CheckCircle2,
-  Cpu,
   FileSignature,
+  Radio,
   Wallet
 } from 'lucide-vue-next'
 
@@ -28,12 +28,12 @@ const todayLabel = computed(() => {
 })
 
 const quickActions = [
-  { title: '合同管理与多级审批', desc: '起草销售合同、发起会签审批与附件归档', to: '/member3/contracts', icon: FileSignature },
-  { title: '生产执行动态跟踪', desc: '实时掌握设计、采购、生产、制造与装配进度', to: '/member3/execution', icon: Cpu },
-  { title: '应收账款自动核销', desc: '录入合同回款并按到期日先后自动核销账款', to: '/member3/receivables', icon: Wallet },
-  { title: '经营决策分析看板', desc: '多维透视签约趋势、回款账龄与降库成效', to: '/member3/bi', icon: BarChart3 },
-  { title: '客户档案与日常协同', desc: '查看客户全景视图、片区调动与公司政策资讯', to: '/member1', icon: Building2 },
-  { title: '售前营销与价格报价', desc: '开展来访商机跟进、快速报价与呆滞库存匹配', to: '/member2', icon: Briefcase }
+  { title: '客户档案与360°全景', desc: '查看客户主数据、关键联系人、历史合同与欠款视图', to: '/member1/customers', icon: Building2 },
+  { title: '售前商机与价格报价', desc: '开展客户来访登记、商机协同跟进与分部门快速报价', to: '/member2/opportunities', icon: Briefcase },
+  { title: '合同管理与多级审批', desc: '起草销售合同、发起四级审批与合同附件归档', to: '/member3/contracts', icon: FileSignature },
+  { title: '应收账款自动核销', desc: '录入合同回款并按到期日先后自动冲销应收账款', to: '/member3/receivables', icon: Wallet },
+  { title: '经营决策分析看板', desc: '多维透视签约趋势、回款账龄、履约与降库成效', to: '/member3/bi', icon: BarChart3 },
+  { title: '远程运维与专家诊断', desc: '实时监控出厂水泵工况、越限告警与 4S 预防性维保', to: '/member4/iot-monitor', icon: Radio }
 ]
 
 onMounted(async () => {

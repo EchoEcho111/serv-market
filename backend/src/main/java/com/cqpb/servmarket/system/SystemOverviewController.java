@@ -6,6 +6,8 @@ import com.cqpb.servmarket.member1.repository.BaseCustomerRepository;
 import com.cqpb.servmarket.member2.repository.SalesOpportunityStubRepository;
 import com.cqpb.servmarket.member3.repository.ArPlanRepository;
 import com.cqpb.servmarket.member3.repository.ContractRepository;
+import com.cqpb.servmarket.member4.repository.AsEquipmentLedgerRepository;
+import com.cqpb.servmarket.member4.repository.AsServiceOrderRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,17 +29,23 @@ public class SystemOverviewController {
     private final SalesOpportunityStubRepository oppRepository;
     private final ContractRepository contractRepository;
     private final ArPlanRepository arPlanRepository;
+    private final AsServiceOrderRepository serviceOrderRepository;
+    private final AsEquipmentLedgerRepository equipmentLedgerRepository;
 
     public SystemOverviewController(SysUserRepository userRepository,
                                     BaseCustomerRepository customerRepository,
                                     SalesOpportunityStubRepository oppRepository,
                                     ContractRepository contractRepository,
-                                    ArPlanRepository arPlanRepository) {
+                                    ArPlanRepository arPlanRepository,
+                                    AsServiceOrderRepository serviceOrderRepository,
+                                    AsEquipmentLedgerRepository equipmentLedgerRepository) {
         this.userRepository = userRepository;
         this.customerRepository = customerRepository;
         this.oppRepository = oppRepository;
         this.contractRepository = contractRepository;
         this.arPlanRepository = arPlanRepository;
+        this.serviceOrderRepository = serviceOrderRepository;
+        this.equipmentLedgerRepository = equipmentLedgerRepository;
     }
 
     @Operation(summary = "健康检查")
@@ -46,12 +54,11 @@ public class SystemOverviewController {
         return ApiResponse.ok(Map.of(
                 "status", "UP",
                 "service", "serv-market-backend",
-                "stack", "Spring Boot 3.5.8 + Spring Data JPA",
                 "serverTime", LocalDateTime.now().toString()
         ));
     }
 
-    @Operation(summary = "全链路四人分工工作台总览")
+    @Operation(summary = "企业全链路工作台总览")
     @GetMapping("/overview")
     public ApiResponse<Map<String, Object>> overview() {
         List<Map<String, Object>> domains = List.of(
@@ -59,7 +66,7 @@ public class SystemOverviewController {
                         "member", "基础与协同",
                         "code", "BASE",
                         "title", "基础信息与日常协同",
-                        "route", "/member1",
+                        "route", "/member1/customers",
                         "status", "运行正常",
                         "metricLabel", "客户档案 / 在册账号",
                         "metricValue", customerRepository.count() + " / " + userRepository.count()
@@ -68,7 +75,7 @@ public class SystemOverviewController {
                         "member", "售前营销",
                         "code", "SALES",
                         "title", "售前营销与价格报价",
-                        "route", "/member2",
+                        "route", "/member2/opportunities",
                         "status", "运行正常",
                         "metricLabel", "在途销售机会",
                         "metricValue", String.valueOf(oppRepository.count())
@@ -86,10 +93,10 @@ public class SystemOverviewController {
                         "member", "售后服务",
                         "code", "SERVICE",
                         "title", "售后4S与设备运维",
-                        "route", "/member4",
+                        "route", "/member4/orders",
                         "status", "运行正常",
-                        "metricLabel", "4S服务与远程监控",
-                        "metricValue", "在线受控"
+                        "metricLabel", "服务工单 / 4S机组",
+                        "metricValue", serviceOrderRepository.count() + " / " + equipmentLedgerRepository.count()
                 )
         );
         Map<String, Object> result = new LinkedHashMap<>();

@@ -44,4 +44,31 @@ public class BaseCustomer extends BaseAuditableEntity {
 
     @Column(name = "debt_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal debtAmount = BigDecimal.ZERO;
+
+    @Column(length = 64)
+    private String region;
+
+    @Column(name = "invoice_phone", length = 40)
+    private String invoicePhone;
+
+    @Column(name = "invoice_addr", length = 255)
+    private String invoiceAddr;
+
+    @Column(name = "bank_name", length = 128)
+    private String bankName;
+
+    @Column(name = "bank_account", length = 64)
+    private String bankAccount;
+
+    @Column(name = "tax_no", length = 64)
+    private String taxNo;
+
+    @Column(length = 40)
+    private String fax;
+
+    @Column(name = "zip_code", length = 16)
+    private String zipCode;
+
+    @Column(length = 512)
+    private String remark;
 }

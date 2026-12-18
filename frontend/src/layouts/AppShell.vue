@@ -4,17 +4,26 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { fetchHealth } from '@/api/servMarket'
 import {
+  Award,
   BarChart3,
+  Boxes,
   Briefcase,
+  Building2,
+  CalendarRange,
+  ClipboardList,
   Command,
   Cpu,
-  Database,
   FileSignature,
   LayoutGrid,
   LogOut,
+  Megaphone,
   PanelLeftClose,
   PanelLeftOpen,
+  Radio,
   Search,
+  ShieldCheck,
+  Tags,
+  Users,
   Wallet,
   Wrench,
   X
@@ -40,13 +49,19 @@ const navGroups = [
   {
     label: '基础与协同',
     items: [
-      { to: '/member1', title: '基础信息与日常协同', icon: Database }
+      { to: '/member1/customers', title: '客户档案与360°全景', icon: Building2 },
+      { to: '/member1/team-products', title: '团队调动与产品档案', icon: Users },
+      { to: '/member1/company-info', title: '公司信息与资料中心', icon: Megaphone },
+      { to: '/member1/daily-oa', title: '营销去向与周报协同', icon: CalendarRange }
     ]
   },
   {
     label: '售前营销',
     items: [
-      { to: '/member2', title: '销售管理与价格本', icon: Briefcase }
+      { to: '/member2/opportunities', title: '客户来访与销售机会', icon: Briefcase },
+      { to: '/member2/pricing', title: '价格本与快速报价', icon: Tags },
+      { to: '/member2/inventory', title: '销售库存与呆滞降库', icon: Boxes },
+      { to: '/member2/bids', title: '投标审批与总结归档', icon: Award }
     ]
   },
   {
@@ -61,7 +76,10 @@ const navGroups = [
   {
     label: '售后服务',
     items: [
-      { to: '/member4', title: '售后4S与远程监控', icon: Wrench }
+      { to: '/member4/orders', title: '售后工单与闭环评价', icon: ClipboardList },
+      { to: '/member4/repairs', title: '返厂维修与零件降库', icon: Wrench },
+      { to: '/member4/4s-hub', title: '4S设备台账与维保库', icon: ShieldCheck },
+      { to: '/member4/iot-monitor', title: '远程监控与专家诊断', icon: Radio }
     ]
   }
 ]
