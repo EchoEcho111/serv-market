@@ -2,15 +2,18 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { fetchHealth } from '@/api/servMarket'
+import { fetchHealth, fetchSystemOverview } from '@/api/servMarket'
 import {
+  AlertTriangle,
   Award,
   BarChart3,
+  Bell,
   Boxes,
   Briefcase,
   Building2,
   CalendarRange,
   CheckCircle2,
+  ChevronRight,
   ClipboardList,
   Command,
   Cpu,
@@ -36,6 +39,8 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const healthUp = ref(true)
+const overdueAlertCount = ref(0)
+const notifyOpen = ref(false)
 const collapsed = ref(localStorage.getItem('cqpb_rail_collapsed') === '1')
 const mobileNavOpen = ref(false)
 
@@ -115,6 +120,7 @@ watch(
   () => route.path,
   () => {
     mobileNavOpen.value = false
+    notifyOpen.value = false
   }
 )
 
@@ -162,6 +168,7 @@ function onKeydown(e: KeyboardEvent) {
   } else if (e.key === 'Escape') {
     if (cmdOpen.value) cmdOpen.value = false
     if (mobileNavOpen.value) mobileNavOpen.value = false
+    if (notifyOpen.value) notifyOpen.value = false
   }
 }
 
@@ -171,11 +178,26 @@ function handleLogout() {
   router.push('/login')
 }
 
+function onDocClick(e: MouseEvent) {
+  if (!notifyOpen.value) return
+  const target = e.target as HTMLElement | null
+  if (!target?.closest('.notify-wrap')) {
+    notifyOpen.value = false
+  }
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('click', onDocClick)
   try {
-    await fetchHealth()
+    const [, overview] = await Promise.all([
+      fetchHealth(),
+      fetchSystemOverview().catch(() => null)
+    ])
     healthUp.value = true
+    if (overview) {
+      overdueAlertCount.value = overview.overdueArCount || 0
+    }
   } catch {
     healthUp.value = false
   }
@@ -183,6 +205,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('click', onDocClick)
 })
 </script>
 
@@ -193,7 +216,19 @@ onBeforeUnmount(() => {
     <!-- Desktop Porcelain Navigation Sidebar -->
     <aside class="rail" aria-label="桌面端侧边导航">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">CQ</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22">
+            <circle cx="14" cy="3.8" r="1.75" fill="currentColor" />
+            <circle cx="21.2" cy="6.8" r="1.75" fill="currentColor" />
+            <circle cx="24.2" cy="14" r="1.75" fill="currentColor" />
+            <circle cx="21.2" cy="21.2" r="1.75" fill="currentColor" opacity="0.45" />
+            <circle cx="14" cy="24.2" r="1.75" fill="currentColor" />
+            <circle cx="6.8" cy="21.2" r="1.75" fill="currentColor" />
+            <circle cx="3.8" cy="14" r="1.75" fill="currentColor" />
+            <circle cx="6.8" cy="6.8" r="1.75" fill="currentColor" opacity="0.45" />
+            <circle cx="14" cy="14" r="3.4" fill="var(--accent-hydraulic)" />
+          </svg>
+        </div>
         <div v-show="!collapsed" class="brand-text">
           <div class="brand-title">重庆水泵厂</div>
           <div class="brand-sub">营销及服务一体化</div>
@@ -260,7 +295,19 @@ onBeforeUnmount(() => {
       >
         <div class="mobile-drawer-panel">
           <div class="brand">
-            <div class="brand-mark" aria-hidden="true">CQ</div>
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 28 28" width="22" height="22">
+                <circle cx="14" cy="3.8" r="1.75" fill="currentColor" />
+                <circle cx="21.2" cy="6.8" r="1.75" fill="currentColor" />
+                <circle cx="24.2" cy="14" r="1.75" fill="currentColor" />
+                <circle cx="21.2" cy="21.2" r="1.75" fill="currentColor" opacity="0.45" />
+                <circle cx="14" cy="24.2" r="1.75" fill="currentColor" />
+                <circle cx="6.8" cy="21.2" r="1.75" fill="currentColor" />
+                <circle cx="3.8" cy="14" r="1.75" fill="currentColor" />
+                <circle cx="6.8" cy="6.8" r="1.75" fill="currentColor" opacity="0.45" />
+                <circle cx="14" cy="14" r="3.4" fill="var(--accent-hydraulic)" />
+              </svg>
+            </div>
             <div class="brand-text">
               <div class="brand-title">重庆水泵厂</div>
               <div class="brand-sub">营销及服务一体化</div>
@@ -342,11 +389,61 @@ onBeforeUnmount(() => {
             <span class="cmd-lbl">检索功能模块</span>
             <kbd class="mono">⌘&nbsp;K</kbd>
           </button>
-          <div class="status-text" :class="{ offline: !healthUp }" aria-live="polite">
-            <CheckCircle2 v-if="healthUp" :size="14" aria-hidden="true" />
-            <WifiOff v-else :size="14" aria-hidden="true" />
-            <span>{{ healthUp ? '服务在线' : '连接中断' }}</span>
+
+          <div class="notify-wrap">
+            <button
+              type="button"
+              class="icon-pill-btn"
+              :aria-expanded="notifyOpen"
+              aria-label="消息与预警中心"
+              @click.stop="notifyOpen = !notifyOpen"
+            >
+              <Bell :size="16" aria-hidden="true" />
+              <span v-if="overdueAlertCount > 0" class="bell-dot" aria-hidden="true"></span>
+            </button>
+
+            <Transition name="notify-pop">
+              <div v-if="notifyOpen" class="notify-popover" role="region" aria-label="系统通知快捷面板">
+                <div class="np-head">
+                  <span>通知与待办</span>
+                  <span class="np-status" :class="{ offline: !healthUp }">
+                    <CheckCircle2 v-if="healthUp" :size="12" aria-hidden="true" />
+                    <WifiOff v-else :size="12" aria-hidden="true" />
+                    {{ healthUp ? '服务在线' : '连接中断' }}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="np-item"
+                  @click="jumpRoute('/member3/receivables')"
+                >
+                  <span class="np-ic" :class="{ warn: overdueAlertCount > 0 }">
+                    <AlertTriangle :size="15" aria-hidden="true" />
+                  </span>
+                  <span class="np-copy">
+                    <strong>{{ overdueAlertCount > 0 ? `逾期应收提醒 (${overdueAlertCount})` : '应收账款状态正常' }}</strong>
+                    <span>前往应收账款管理核销跟进</span>
+                  </span>
+                  <ChevronRight :size="14" class="np-chev" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="np-item"
+                  @click="jumpRoute('/member1/company-info')"
+                >
+                  <span class="np-ic info">
+                    <Megaphone :size="15" aria-hidden="true" />
+                  </span>
+                  <span class="np-copy">
+                    <strong>公司公告与资料中心</strong>
+                    <span>查看最新通知发文与产品文档</span>
+                  </span>
+                  <ChevronRight :size="14" class="np-chev" aria-hidden="true" />
+                </button>
+              </div>
+            </Transition>
           </div>
+
           <div class="user-pill">
             <span class="up-avatar" aria-hidden="true">{{ userInitial }}</span>
             <span class="up-name">{{ auth.user?.realName }}</span>
@@ -454,17 +551,14 @@ onBeforeUnmount(() => {
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-hydraulic);
-  color: var(--ink-inverse);
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
   display: grid;
   place-items: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: -0.02em;
   flex-shrink: 0;
 }
 
@@ -538,13 +632,13 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  padding: 9px var(--space-3);
+  border-radius: 12px;
   color: var(--ink-secondary);
   text-decoration: none;
   font-size: 13px;
   font-weight: 500;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   transition: background-color var(--dur-fast) var(--ease-apple),
     color var(--dur-fast) var(--ease-apple),
     transform var(--dur-press) var(--ease-apple);
@@ -782,10 +876,10 @@ onBeforeUnmount(() => {
 }
 
 .cmd-trigger {
-  height: 34px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-hairline);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid oklch(92% 0.007 252);
   background: var(--surface-elevated);
   color: var(--ink-muted);
   display: inline-flex;
@@ -794,8 +888,10 @@ onBeforeUnmount(() => {
   font-family: var(--font-sans);
   font-size: 12px;
   cursor: pointer;
+  box-shadow: var(--shadow-card);
   transition: border-color var(--dur-fast) var(--ease-apple),
-    color var(--dur-fast) var(--ease-apple);
+    color var(--dur-fast) var(--ease-apple),
+    transform var(--dur-press) var(--ease-apple);
 }
 
 .cmd-trigger:hover {
@@ -803,43 +899,190 @@ onBeforeUnmount(() => {
   color: var(--ink-primary);
 }
 
+.cmd-trigger:active {
+  transform: scale(0.97);
+}
+
 .cmd-trigger kbd {
   font-size: 11px;
-  padding: 1px var(--space-1);
-  border-radius: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
   background: var(--surface-subtle);
   border: 1px solid var(--border-hairline);
   color: var(--ink-secondary);
 }
 
-.status-text {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--signal-emerald);
-  white-space: nowrap;
+.notify-wrap {
+  position: relative;
 }
 
-.status-text.offline {
+.icon-pill-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid oklch(92% 0.007 252);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    transform var(--dur-press) var(--ease-apple);
+}
+
+.icon-pill-btn:hover {
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+}
+
+.icon-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.bell-dot {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-hydraulic);
+  box-shadow: 0 0 0 2px var(--surface-elevated);
+}
+
+.notify-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 300px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-elevated);
+  border: 1px solid oklch(92% 0.007 252);
+  box-shadow: var(--shadow-sheet);
+  transform-origin: top right;
+  z-index: 40;
+}
+
+.notify-pop-enter-active {
+  transition: opacity 150ms var(--ease-apple), transform 180ms var(--ease-apple);
+}
+
+.notify-pop-leave-active {
+  transition: opacity 120ms var(--ease-apple), transform 120ms var(--ease-apple);
+}
+
+.notify-pop-enter-from,
+.notify-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+.np-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.np-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--signal-emerald);
+}
+
+.np-status.offline {
   color: var(--signal-crimson);
 }
 
+.np-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background-color var(--dur-fast) var(--ease-apple);
+}
+
+.np-item:hover {
+  background: var(--surface-subtle);
+}
+
+.np-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.np-ic.warn {
+  background: var(--signal-crimson-soft);
+  color: var(--signal-crimson);
+}
+
+.np-ic.info {
+  background: var(--accent-hydraulic-soft);
+  color: var(--accent-hydraulic);
+}
+
+.np-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.np-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.np-copy span {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.np-chev {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
 .user-pill {
-  height: 34px;
-  padding: 0 var(--space-3) 0 var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-3) 0 5px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid oklch(92% 0.007 252);
   background: var(--surface-elevated);
+  box-shadow: var(--shadow-card);
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
 .up-avatar {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--radius-pill);
   background: var(--surface-graphite);
   color: var(--ink-inverse);
