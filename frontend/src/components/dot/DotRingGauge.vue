@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import RollingNumber from './RollingNumber.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -11,8 +12,12 @@ const props = withDefaults(
     size?: number
     /** Top small caption inside the ring */
     topLabel?: string
-    /** Main value text inside the ring */
+    /** Main value text inside the ring (static fallback) */
     valueText?: string
+    /** Numeric value for rolling animation */
+    valueNumber?: number
+    /** Decimal places for valueNumber */
+    decimals?: number
     /** Optional unit suffix right beside main value */
     unitText?: string
     /** Bottom muted caption inside the ring */
@@ -25,6 +30,7 @@ const props = withDefaults(
     size: 140,
     topLabel: '',
     valueText: '',
+    decimals: 1,
     unitText: '',
     bottomLabel: '',
     cobaltTip: true
@@ -83,7 +89,15 @@ const dots = computed(() => {
     <div class="dot-ring-center">
       <span v-if="topLabel" class="dr-top">{{ topLabel }}</span>
       <div class="dr-val-row">
-        <span class="dr-val num">{{ valueText || clamped.toFixed(0) }}</span>
+        <span class="dr-val num">
+          <RollingNumber
+            v-if="valueNumber !== undefined"
+            :value="valueNumber"
+            :decimals="decimals"
+            :duration="460"
+          />
+          <template v-else>{{ valueText || clamped.toFixed(0) }}</template>
+        </span>
         <span v-if="unitText" class="dr-unit">{{ unitText }}</span>
       </div>
       <span v-if="bottomLabel" class="dr-bot">{{ bottomLabel }}</span>

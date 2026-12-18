@@ -48,6 +48,38 @@ const cmdOpen = ref(false)
 const cmdQuery = ref('')
 const cmdActiveIdx = ref(0)
 const cmdInput = ref<HTMLInputElement | null>(null)
+const desktopNavRef = ref<HTMLElement | null>(null)
+const navSliderY = ref(0)
+const navSliderH = ref(38)
+const navSliderVisible = ref(false)
+const navSliderAnimated = ref(false)
+
+const navSliderStyle = computed(() => ({
+  transform: `translate3d(0, ${navSliderY.value}px, 0)`,
+  height: `${navSliderH.value}px`,
+  opacity: navSliderVisible.value ? 1 : 0,
+  transition: navSliderAnimated.value
+    ? 'transform 260ms var(--ease-apple), height 200ms var(--ease-apple), opacity 160ms var(--ease-apple)'
+    : 'none'
+}))
+
+function syncNavSlider(animate = true) {
+  nextTick(() => {
+    const navEl = desktopNavRef.value
+    if (!navEl) return
+    const activeEl = navEl.querySelector('.nav-item.active') as HTMLElement | null
+    if (!activeEl) {
+      navSliderVisible.value = false
+      return
+    }
+    const navRect = navEl.getBoundingClientRect()
+    const itemRect = activeEl.getBoundingClientRect()
+    navSliderY.value = itemRect.top - navRect.top + navEl.scrollTop
+    navSliderH.value = itemRect.height
+    navSliderAnimated.value = animate && navSliderVisible.value
+    navSliderVisible.value = true
+  })
+}
 
 const navGroups = [
   {
@@ -121,8 +153,13 @@ watch(
   () => {
     mobileNavOpen.value = false
     notifyOpen.value = false
+    syncNavSlider(true)
   }
 )
+
+watch(collapsed, () => {
+  syncNavSlider(true)
+})
 
 function toggleRail() {
   collapsed.value = !collapsed.value
@@ -186,9 +223,15 @@ function onDocClick(e: MouseEvent) {
   }
 }
 
+function onResize() {
+  syncNavSlider(false)
+}
+
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('click', onDocClick)
+  window.addEventListener('resize', onResize)
+  syncNavSlider(false)
   try {
     const [, overview] = await Promise.all([
       fetchHealth(),
@@ -206,6 +249,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('click', onDocClick)
+  window.removeEventListener('resize', onResize)
 })
 </script>
 
@@ -245,7 +289,8 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <nav class="nav" aria-label="主业务导航">
+      <nav ref="desktopNavRef" class="nav desktop-nav" aria-label="主业务导航">
+        <span class="nav-slider" :style="navSliderStyle" aria-hidden="true"></span>
         <div v-for="group in navGroups" :key="group.label" class="nav-group">
           <div v-show="!collapsed" class="nav-group-title">{{ group.label }}</div>
           <router-link
@@ -257,7 +302,13 @@ onBeforeUnmount(() => {
             :title="collapsed ? item.title : undefined"
             :aria-current="route.path === item.to ? 'page' : undefined"
           >
-            <component :is="item.icon" :size="16" class="nav-ic" aria-hidden="true" />
+            <component
+              :is="item.icon"
+              :size="16"
+              :stroke-width="route.path === item.to ? 2.15 : 1.75"
+              class="nav-ic"
+              aria-hidden="true"
+            />
             <span v-show="!collapsed" class="nav-label">{{ item.title }}</span>
           </router-link>
         </div>
@@ -373,9 +424,13 @@ onBeforeUnmount(() => {
           >
             <Menu :size="18" aria-hidden="true" />
           </button>
-          <span class="crumb-parent">{{ currentSectionLabel }}</span>
-          <span class="crumb-sep" aria-hidden="true">/</span>
-          <h1 class="page-title">{{ route.meta.title || '工作台' }}</h1>
+          <Transition name="title-swap" mode="out-in">
+            <div :key="route.path" class="crumb-group">
+              <span class="crumb-parent">{{ currentSectionLabel }}</span>
+              <span class="crumb-sep" aria-hidden="true">/</span>
+              <h1 class="page-title">{{ route.meta.title || '工作台' }}</h1>
+            </div>
+          </Transition>
         </div>
 
         <div class="topbar-right">
@@ -611,12 +666,32 @@ onBeforeUnmount(() => {
 }
 
 .nav {
+  position: relative;
   flex: 1;
   padding: var(--space-3) var(--space-2);
   overflow-y: auto;
 }
 
+.desktop-nav {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+}
+
+.nav-slider {
+  position: absolute;
+  top: 0;
+  left: var(--space-2);
+  right: var(--space-2);
+  border-radius: 12px;
+  background: var(--accent-hydraulic-soft);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, height;
+}
+
 .nav-group {
+  position: relative;
+  z-index: 1;
   margin-bottom: var(--space-4);
 }
 
@@ -657,11 +732,18 @@ onBeforeUnmount(() => {
 .nav-ic {
   flex-shrink: 0;
   opacity: 0.78;
+  transition: transform 200ms var(--ease-apple),
+    opacity var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple);
 }
 
 .nav-item:hover {
   background: var(--surface-hover);
   color: var(--ink-primary);
+}
+
+.desktop-nav .nav-item.active:hover {
+  background: transparent;
 }
 
 .nav-item:hover .nav-ic {
@@ -678,9 +760,14 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
+.desktop-nav .nav-item.active {
+  background: transparent;
+}
+
 .nav-item.active .nav-ic {
   opacity: 1;
   color: var(--accent-hydraulic);
+  transform: scale(1.06);
 }
 
 .nav-label {
@@ -845,6 +932,32 @@ onBeforeUnmount(() => {
 
 .mobile-menu-btn:active {
   transform: scale(0.94);
+}
+
+.crumb-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.title-swap-enter-active {
+  transition: opacity 180ms var(--ease-apple), transform 180ms var(--ease-apple);
+}
+
+.title-swap-leave-active {
+  transition: opacity 90ms var(--ease-apple), transform 90ms var(--ease-apple);
+}
+
+.title-swap-enter-from {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.title-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .crumb-parent {

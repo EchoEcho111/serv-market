@@ -421,24 +421,74 @@ h4 {
   background: var(--surface-subtle);
 }
 
-/* Apple & Emil Silky Route & Sheet Transitions */
+/* Apple & Emil Silky Route & Sheet Transitions (Fast blur-masked exit + staggered card rise) */
 .apple-page-enter-active {
-  transition: opacity var(--dur-med) var(--ease-apple),
-    transform var(--dur-med) var(--ease-apple);
+  transition: opacity 220ms var(--ease-apple),
+    transform 240ms var(--ease-apple);
 }
 
 .apple-page-leave-active {
-  transition: opacity 120ms var(--ease-apple);
+  transition: opacity 105ms var(--ease-apple),
+    transform 105ms var(--ease-apple),
+    filter 105ms var(--ease-apple);
 }
 
 .apple-page-enter-from {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(7px);
 }
 
 .apple-page-leave-to {
   opacity: 0;
+  transform: translateY(-3px) scale(0.996);
+  filter: blur(1.5px);
 }
+
+@keyframes bentoRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Cascading Staggered Card Entrance across Workbench & all 16 business views */
+.content-inner > * > :is(.bento-card, .panel, .kpi-strip, .stat-strip, .kpi-4, .kpi-8, .bento-grid, .sec-block, .toolbar, .filter-bar, .page-head) {
+  animation: bentoRise 280ms var(--ease-apple) backwards;
+}
+
+.content-inner > * > :nth-child(1) { animation-delay: 0ms; }
+.content-inner > * > :nth-child(2) { animation-delay: 40ms; }
+.content-inner > * > :nth-child(3) { animation-delay: 80ms; }
+.content-inner > * > :nth-child(4) { animation-delay: 115ms; }
+.content-inner > * > :nth-child(5) { animation-delay: 145ms; }
+.content-inner > * > :nth-child(6) { animation-delay: 170ms; }
+
+.bento-side > .bento-card:nth-child(1) {
+  animation: bentoRise 280ms var(--ease-apple) 95ms backwards;
+}
+
+.bento-side > .bento-card:nth-child(2) {
+  animation: bentoRise 280ms var(--ease-apple) 145ms backwards;
+}
+
+.kpi-strip > *,
+.stat-strip > *,
+.kpi-4 > * {
+  animation: bentoRise 260ms var(--ease-apple) backwards;
+}
+.kpi-strip > :nth-child(2),
+.stat-strip > :nth-child(2),
+.kpi-4 > :nth-child(2) { animation-delay: 35ms; }
+.kpi-strip > :nth-child(3),
+.stat-strip > :nth-child(3),
+.kpi-4 > :nth-child(3) { animation-delay: 70ms; }
+.kpi-strip > :nth-child(4),
+.stat-strip > :nth-child(4),
+.kpi-4 > :nth-child(4) { animation-delay: 105ms; }
 
 .apple-modal-enter-active,
 .apple-modal-leave-active {

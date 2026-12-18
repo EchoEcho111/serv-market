@@ -82,7 +82,7 @@ const axisLabels = computed(() => {
         v-for="col in columns"
         :key="col.idx"
         class="dm-col"
-        :class="{ hovered: hoveredIndex === col.idx }"
+        :class="{ hovered: hoveredIndex === col.idx, current: col.isLatest }"
         @mouseenter="hoveredIndex = col.idx"
       >
         <span
@@ -93,11 +93,24 @@ const axisLabels = computed(() => {
             lit: rows - r < col.lit,
             accent: col.isLatest && rows - r < col.lit
           }"
+          :style="{
+            transitionDelay: `${Math.min(col.idx * 16 + (rows - r) * 14, 240)}ms`
+          }"
         ></span>
       </div>
     </div>
 
-    <div class="dm-axis">
+    <div v-if="columns.length <= 12" class="dm-axis-all" :style="{ gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(0, 1fr))` }">
+      <span
+        v-for="col in columns"
+        :key="col.idx"
+        class="dm-axis-cell"
+        :class="{ active: col.isLatest || hoveredIndex === col.idx }"
+      >
+        {{ col.label }}
+      </span>
+    </div>
+    <div v-else class="dm-axis">
       <span>{{ axisLabels.start }}</span>
       <span>{{ axisLabels.mid }}</span>
       <span class="dm-axis-end">{{ axisLabels.end }}</span>
@@ -148,14 +161,25 @@ const axisLabels = computed(() => {
   flex-direction: column;
   align-items: center;
   gap: 4.5px;
-  padding: 2px 0;
-  border-radius: 6px;
+  width: 100%;
+  max-width: 28px;
+  justify-self: center;
+  padding: 6px 0;
+  border-radius: 10px;
   cursor: default;
-  transition: background-color var(--dur-fast) var(--ease-apple);
+  transition: background-color 180ms var(--ease-apple);
+}
+
+.dm-col.current {
+  background: var(--accent-hydraulic-soft);
 }
 
 .dm-col.hovered {
   background: var(--surface-subtle);
+}
+
+.dm-col.current.hovered {
+  background: oklch(92% 0.04 256);
 }
 
 .dm-dot {
@@ -191,6 +215,24 @@ const axisLabels = computed(() => {
 
 .dm-col.hovered .dm-dot.accent {
   background: var(--accent-hydraulic-hover);
+}
+
+.dm-axis-all {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dm-axis-cell {
+  text-align: center;
+  transition: color var(--dur-fast) var(--ease-apple);
+}
+
+.dm-axis-cell.active {
+  color: var(--accent-hydraulic);
+  font-weight: 600;
 }
 
 .dm-axis {

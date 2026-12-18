@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { fetchSystemOverview, type DomainCard } from '@/api/servMarket'
@@ -15,6 +15,8 @@ import DotRingGauge from '@/components/dot/DotRingGauge.vue'
 import DotProgressBar from '@/components/dot/DotProgressBar.vue'
 import DotMatrixChart, { type DotMatrixPoint } from '@/components/dot/DotMatrixChart.vue'
 import SegmentedPill, { type SegmentedOption } from '@/components/dot/SegmentedPill.vue'
+import RollingNumber from '@/components/dot/RollingNumber.vue'
+import DotSkeleton from '@/components/dot/DotSkeleton.vue'
 import { ChevronRight } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -55,6 +57,33 @@ const monthlyTrend = ref<{ month: string; signedAmount: number; collectedAmount:
 
 const feedTab = ref<'contracts' | 'overdue'>('contracts')
 const trendMode = ref<'collected' | 'signed'>('collected')
+
+// Magnetic sliding row hover highlight for the ledger list
+const rowHoverY = ref(0)
+const rowHoverH = ref(68)
+const rowHoverOn = ref(false)
+
+const rowHoverStyle = computed(() => ({
+  transform: `translate3d(0, ${rowHoverY.value}px, 0)`,
+  height: `${rowHoverH.value}px`,
+  opacity: rowHoverOn.value ? 1 : 0
+}))
+
+function onLedgerRowEnter(e: MouseEvent) {
+  const el = e.currentTarget as HTMLElement | null
+  if (!el) return
+  rowHoverY.value = el.offsetTop
+  rowHoverH.value = el.offsetHeight
+  rowHoverOn.value = true
+}
+
+function onLedgerListLeave() {
+  rowHoverOn.value = false
+}
+
+watch(feedTab, () => {
+  rowHoverOn.value = false
+})
 
 const feedOptions = computed<SegmentedOption[]>(() => [
   { value: 'contracts', label: '重点合同', count: recentContracts.value.length },
@@ -238,15 +267,19 @@ onBeforeUnmount(() => {
         class="nb-body"
         @click="router.push('/member1/company-info')"
       >
-        <div class="nb-top">
-          <span class="nb-chip">{{ noticeTag(currentNotice?.infoType) }}</span>
-          <strong class="nb-title">
-            {{ currentNotice ? `# ${currentNotice.title}` : '# 重庆水泵厂营销及服务一体化数字工作台' }}
-          </strong>
-        </div>
-        <p class="nb-excerpt">
-          {{ currentNotice ? noticeExcerpt(currentNotice.content) : '实时汇聚客户档案、售前报价、合同四级审批、应收 FIFO 核销与 4S 机组运维数据。' }}
-        </p>
+        <Transition name="notice-fade" mode="out-in">
+          <div :key="currentNotice?.id || 'default'" class="nb-copy-wrap">
+            <div class="nb-top">
+              <span class="nb-chip">{{ noticeTag(currentNotice?.infoType) }}</span>
+              <strong class="nb-title">
+                {{ currentNotice ? `# ${currentNotice.title}` : '# 重庆水泵厂营销及服务一体化数字工作台' }}
+              </strong>
+            </div>
+            <p class="nb-excerpt">
+              {{ currentNotice ? noticeExcerpt(currentNotice.content) : '实时汇聚客户档案、售前报价、合同四级审批、应收 FIFO 核销与 4S 机组运维数据。' }}
+            </p>
+          </div>
+        </Transition>
       </button>
 
       <div class="nb-right">
@@ -276,7 +309,8 @@ onBeforeUnmount(() => {
           :dot-count="40"
           :size="144"
           top-label="回款达成"
-          :value-text="biKpis.collectionRate.toFixed(1)"
+          :value-number="biKpis.collectionRate"
+          :decimals="1"
           unit-text="%"
           :bottom-label="`已收 ${fmtWan(biKpis.totalPaidAmount, 0)}`"
         />
@@ -333,7 +367,7 @@ onBeforeUnmount(() => {
         <div class="hm-stat">
           <span class="hs-lbl">已审结 / 总合同</span>
           <div class="hs-val-line">
-            <span class="hs-val num">{{ contractStats.approvedCount }}</span>
+            <span class="hs-val num"><RollingNumber :value="contractStats.approvedCount" :decimals="0" /></span>
             <span class="hs-unit">/ {{ contractStats.total || biKpis.contractCount }}</span>
             <span class="mini-dots" aria-hidden="true">
               <i v-for="(on, idx) in statusDotSlots" :key="idx" :class="{ on }"></i>
@@ -344,7 +378,7 @@ onBeforeUnmount(() => {
         <div class="hm-stat">
           <span class="hs-lbl">签约总额</span>
           <div class="hs-val-line">
-            <span class="hs-val num">{{ ((biKpis.totalContractAmount || 0) / 10000).toFixed(1) }}</span>
+            <span class="hs-val num"><RollingNumber :value="(biKpis.totalContractAmount || 0) / 10000" :decimals="1" /></span>
             <span class="hs-unit">万元</span>
           </div>
         </div>
@@ -352,7 +386,7 @@ onBeforeUnmount(() => {
         <div class="hm-stat">
           <span class="hs-lbl">待收余额</span>
           <div class="hs-val-line">
-            <span class="hs-val num">{{ ((biKpis.totalUnpaidAmount || 0) / 10000).toFixed(1) }}</span>
+            <span class="hs-val num"><RollingNumber :value="(biKpis.totalUnpaidAmount || 0) / 10000" :decimals="1" /></span>
             <span class="hs-unit">万元</span>
           </div>
         </div>
@@ -365,7 +399,7 @@ onBeforeUnmount(() => {
           <span class="hs-lbl">逾期应收预警</span>
           <div class="hs-val-line">
             <span class="hs-val num" :class="overdueArCount > 0 ? 'tone-danger' : 'tone-ok'">
-              {{ overdueArCount }}
+              <RollingNumber :value="overdueArCount" :decimals="0" />
             </span>
             <span class="hs-unit">{{ overdueArCount > 0 ? '笔待处理' : '笔 · 正常' }}</span>
           </div>
@@ -395,14 +429,16 @@ onBeforeUnmount(() => {
 
         <!-- Live Contracts -->
         <div v-if="feedTab === 'contracts'" class="ledger-body">
-          <div v-if="loading" class="empty-hint">正在加载销售合同台账…</div>
+          <DotSkeleton v-if="loading" :rows="4" :dots-per-row="20" />
           <div v-else-if="!recentContracts.length" class="empty-hint">暂无销售合同记录</div>
-          <div v-else class="row-list">
+          <div v-else class="row-list" @mouseleave="onLedgerListLeave">
+            <span class="row-hover-pill" :style="rowHoverStyle" aria-hidden="true"></span>
             <button
               v-for="c in recentContracts"
               :key="c.id"
               type="button"
               class="ledger-row"
+              @mouseenter="onLedgerRowEnter"
               @click="router.push('/member3/contracts')"
             >
               <div class="lr-main">
@@ -433,14 +469,16 @@ onBeforeUnmount(() => {
 
         <!-- Overdue Receivables -->
         <div v-else class="ledger-body">
-          <div v-if="loading" class="empty-hint">正在核验逾期账款…</div>
+          <DotSkeleton v-if="loading" :rows="3" :dots-per-row="18" />
           <div v-else-if="!overduePlans.length" class="empty-hint">当前无逾期应收款项，回款状态良好</div>
-          <div v-else class="row-list">
+          <div v-else class="row-list" @mouseleave="onLedgerListLeave">
+            <span class="row-hover-pill" :style="rowHoverStyle" aria-hidden="true"></span>
             <button
               v-for="p in overduePlans"
               :key="p.id"
               type="button"
               class="ledger-row"
+              @mouseenter="onLedgerRowEnter"
               @click="router.push('/member3/receivables')"
             >
               <div class="lr-main">
@@ -555,9 +593,9 @@ onBeforeUnmount(() => {
             <div class="th-left">
               <span class="th-eyebrow">{{ trendMode === 'collected' ? '周期回款实绩' : '周期签约金额' }}</span>
               <div class="th-val-row">
-                <strong class="th-val num">{{ trendTotalWan.toFixed(1) }}</strong>
+                <strong class="th-val num"><RollingNumber :value="trendTotalWan" :decimals="1" :duration="360" /></strong>
                 <span class="th-unit">万元</span>
-                <span class="th-avg">均期 {{ trendAvgWan.toFixed(1) }} 万</span>
+                <span class="th-avg">均期 <RollingNumber :value="trendAvgWan" :decimals="1" :duration="360" /> 万</span>
               </div>
             </div>
             <SegmentedPill
@@ -683,15 +721,37 @@ onBeforeUnmount(() => {
 .nb-body {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
   padding: 14px 16px 14px 4px;
   border: none;
   background: transparent;
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
+}
+
+.nb-copy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.notice-fade-enter-active {
+  transition: opacity 180ms var(--ease-apple), transform 180ms var(--ease-apple);
+}
+
+.notice-fade-leave-active {
+  transition: opacity 100ms var(--ease-apple), transform 100ms var(--ease-apple);
+}
+
+.notice-fade-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.notice-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .nb-top {
@@ -943,12 +1003,30 @@ onBeforeUnmount(() => {
 }
 
 .row-list {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+.row-hover-pill {
+  position: absolute;
+  top: 0;
+  left: -12px;
+  right: -12px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, height, opacity;
+  transition: transform 200ms var(--ease-apple),
+    height 180ms var(--ease-apple),
+    opacity 150ms var(--ease-apple);
+}
+
 .ledger-row {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: flex;
   align-items: center;
@@ -963,12 +1041,7 @@ onBeforeUnmount(() => {
   text-align: left;
   cursor: pointer;
   font-family: var(--font-sans);
-  transition: background-color var(--dur-fast) var(--ease-apple),
-    transform var(--dur-press) var(--ease-apple);
-}
-
-.ledger-row:hover {
-  background: var(--surface-subtle);
+  transition: transform var(--dur-press) var(--ease-apple);
 }
 
 .ledger-row:active {
