@@ -87,8 +87,7 @@ onMounted(loadAll)
 
     <section class="panel head-strip">
       <div>
-        <div class="eyebrow mono">MANUFACTURING EXECUTION TELEMETRY</div>
-        <h2>合同生产执行动态全景监控</h2>
+        <h2>合同生产执行动态监控</h2>
         <p>实时追踪各销售合同在设计、采购、生产、制造、装配及发运全链路履约进度，支持ERP进度同步回写与里程碑审计留痕。</p>
       </div>
       <div class="legend">

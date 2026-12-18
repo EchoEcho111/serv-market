@@ -1,59 +1,106 @@
+/* Hallmark · v2.0.0 · genre: modern-minimal · theme: cobalt (adapted) · redesign: restyle · scope: app · built: serv-market */
+/* Hallmark · critique: replaced generic dark hero slab, card-in-card grids, hardcoded hex literals, transition:all, and low-contrast th with OKLCH Cobalt tokens, macOS light frosted rail, 4px rhythm, and Apple exponential ease-out */
+
 :root {
-  /* Apple-Inspired Refined Industrial Neutral Scale */
-  --surface-canvas: #f5f5f7;
-  --surface-panel: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --surface-hover: #f2f4f7;
-  --surface-glass: rgba(255, 255, 255, 0.78);
+  /* Architectural Surface Ladder (OKLCH, cool hue 250) */
+  --surface-canvas: oklch(97.8% 0.004 250);
+  --surface-elevated: oklch(100% 0 0);
+  --surface-subtle: oklch(95.8% 0.007 250);
+  --surface-hover: oklch(94.2% 0.009 250);
+  --surface-rail: oklch(96.6% 0.006 250);
+  --surface-topbar: oklch(98.8% 0.003 250 / 0.82);
+  --surface-modal-head: oklch(100% 0 0 / 0.96);
+  --surface-backdrop: oklch(18% 0.02 258 / 0.34);
 
-  /* Deep Machined Slate Rail */
-  --rail-bg: #0b1220;
-  --rail-elevated: rgba(255, 255, 255, 0.08);
-  --rail-border: rgba(255, 255, 255, 0.09);
+  /* Dark Engineering Graphite (Login Blueprint & Accent Surfaces) */
+  --surface-graphite: oklch(18.5% 0.024 258);
+  --surface-graphite-2: oklch(23% 0.026 258);
+  --surface-graphite-3: oklch(27.5% 0.024 258);
+  --ink-graphite: oklch(95% 0.006 250);
+  --ink-graphite-2: oklch(78% 0.014 252);
+  --ink-graphite-muted: oklch(62% 0.018 254);
+  --border-graphite: oklch(100% 0 0 / 0.1);
 
-  /* Ultra-Clean Apple Hairlines */
-  --border-hairline: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.15);
+  /* Ink Hierarchy (WCAG AAA / AA >= 5.5:1) */
+  --ink-primary: oklch(19% 0.024 260);
+  --ink-secondary: oklch(37% 0.02 258);
+  --ink-muted: oklch(44% 0.018 256);
+  --ink-inverse: oklch(99% 0.003 250);
 
-  /* High-Clarity Ink Hierarchy */
-  --ink-primary: #1d1d1f;
-  --ink-secondary: #485260;
-  --ink-muted: #6e7787;
+  /* Hairline Rules */
+  --border-hairline: oklch(90.5% 0.008 252);
+  --border-subtle: oklch(92.5% 0.007 252);
+  --border-strong: oklch(82% 0.012 252);
 
-  /* Precision Brand & Semantic Signals */
-  --accent-hydraulic: #0066cc;
-  --accent-hydraulic-hover: #0055b3;
-  --accent-hydraulic-soft: rgba(0, 102, 204, 0.09);
-  --accent-brass: #d97706;
-  --accent-brass-soft: rgba(217, 119, 6, 0.12);
+  /* Disciplined Hydraulic Cobalt Signal (< 5% screen area) */
+  --accent-hydraulic: oklch(49% 0.185 258);
+  --accent-hydraulic-hover: oklch(43% 0.19 260);
+  --accent-hydraulic-soft: oklch(95% 0.028 256);
+  --accent-hydraulic-mid: oklch(86% 0.065 256);
+  --accent-hydraulic-ring: oklch(49% 0.185 258 / 0.22);
 
-  --signal-emerald: #107c41;
-  --signal-emerald-soft: rgba(16, 124, 65, 0.1);
-  --signal-amber: #b45309;
-  --signal-amber-soft: rgba(180, 83, 9, 0.1);
-  --signal-crimson: #d1242f;
-  --signal-crimson-soft: rgba(209, 36, 47, 0.09);
+  /* Semantic Enterprise Signals */
+  --accent-brass: oklch(54% 0.155 62);
+  --accent-brass-soft: oklch(95.5% 0.032 76);
+  --signal-emerald: oklch(48% 0.145 152);
+  --signal-emerald-hover: oklch(42% 0.145 152);
+  --signal-emerald-soft: oklch(95.5% 0.03 152);
+  --signal-crimson: oklch(51% 0.195 24);
+  --signal-crimson-hover: oklch(44% 0.195 24);
+  --signal-crimson-soft: oklch(96% 0.025 22);
+  --signal-crimson-border: oklch(86% 0.06 22);
+
+  /* Legacy Aliases (full backward compatibility across all 16 views) */
+  --bg-canvas: var(--surface-canvas);
+  --bg-surface: var(--surface-elevated);
+  --bg-subtle: var(--surface-subtle);
+  --border-default: var(--border-hairline);
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --primary: var(--accent-hydraulic);
+  --primary-hover: var(--accent-hydraulic-hover);
+  --primary-soft: var(--accent-hydraulic-soft);
+  --success: var(--signal-emerald);
+  --success-soft: var(--signal-emerald-soft);
+  --warning: var(--accent-brass);
+  --warning-soft: var(--accent-brass-soft);
+  --danger: var(--signal-crimson);
+  --danger-soft: var(--signal-crimson-soft);
+
+  /* Strict 4px Spatial Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
 
   /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'SF Mono', 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+  --font-display: 'Familjen Grotesk', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Apple Continuous Geometry & Diffused Shadows */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -10px rgba(15, 23, 42, 0.07);
-  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.04), 0 18px 36px -12px rgba(15, 23, 42, 0.13);
-  --shadow-modal: 0 28px 72px -12px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  /* Geometry */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
-  /* Apple HIG Silky Motion Physics */
+  /* Restraint Elevation (either crisp border OR sheet shadow, never both) */
+  --shadow-card: 0 1px 2px oklch(19% 0.024 260 / 0.04);
+  --shadow-hover: 0 8px 24px -8px oklch(19% 0.024 260 / 0.11);
+  --shadow-sheet: 0 24px 56px -12px oklch(19% 0.024 260 / 0.24), 0 4px 12px -2px oklch(19% 0.024 260 / 0.08);
+  --shadow-drawer: -16px 0 48px oklch(19% 0.024 260 / 0.16);
+  --shadow-toast: 0 12px 32px -6px oklch(19% 0.024 260 / 0.24);
+
+  /* Apple Exponential Ease-Out Motion (Zero Bounce) */
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --dur-fast: 160ms;
-  --dur-med: 280ms;
-  --dur-slow: 420ms;
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+  --dur-slow: 320ms;
 }
 
 *,
@@ -63,36 +110,29 @@
 }
 
 html,
-body,
-#app {
+body {
   margin: 0;
   padding: 0;
-  min-height: 100vh;
-  background: var(--surface-canvas);
-  color: var(--ink-primary);
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Whisper-thin macOS scrollbars */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.24);
-  border-radius: 999px;
-  transition: background-color 0.2s ease;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.46);
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .mono {
@@ -100,119 +140,143 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Apple Floating Surface Panel */
-.panel {
-  background: var(--surface-panel);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow var(--dur-med) var(--ease-apple),
-    border-color var(--dur-med) var(--ease-apple),
-    transform var(--dur-med) var(--ease-apple);
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Specular Semantic Pill Badges */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.45;
-  white-space: nowrap;
-  letter-spacing: 0.005em;
-  transition: background-color var(--dur-fast) var(--ease-apple), color var(--dur-fast) var(--ease-apple);
-}
-
-.badge-ok { background: var(--signal-emerald-soft); color: var(--signal-emerald); }
-.badge-warn { background: var(--signal-amber-soft); color: var(--signal-amber); }
-.badge-danger { background: var(--signal-crimson-soft); color: var(--signal-crimson); }
-.badge-info { background: var(--accent-hydraulic-soft); color: var(--accent-hydraulic); }
-.badge-neutral { background: rgba(15, 23, 42, 0.06); color: var(--ink-secondary); }
-
-/* Apple Tactile Buttons with Spring Press Physics */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-panel);
-  color: var(--ink-primary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: var(--shadow-xs);
-  transition: background-color var(--dur-fast) var(--ease-apple),
-    border-color var(--dur-fast) var(--ease-apple),
-    box-shadow var(--dur-fast) var(--ease-apple),
-    transform 120ms var(--ease-spring);
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--surface-subtle);
-  border-color: rgba(15, 23, 42, 0.24);
-}
-
-.btn:active:not(:disabled) {
-  transform: scale(0.972);
-}
-
-.btn:focus-visible {
+/* Global Instant Focus Ring (Accessibility Floor) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent-hydraulic);
   outline-offset: 2px;
 }
 
+/* Architectural Surface Panel */
+.panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-med) var(--ease-apple);
+}
+
+/* Badges (Refined, Quiet, High-Contrast) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge-info {
+  background: var(--accent-hydraulic-soft);
+  color: var(--accent-hydraulic);
+}
+.badge-ok {
+  background: var(--signal-emerald-soft);
+  color: var(--signal-emerald);
+}
+.badge-warn {
+  background: var(--accent-brass-soft);
+  color: var(--accent-brass);
+}
+.badge-danger {
+  background: var(--signal-crimson-soft);
+  color: var(--signal-crimson);
+}
+.badge-neutral {
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+}
+
+/* Tactile Apple-Calibrated Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform var(--dur-fast) var(--ease-apple),
+    background-color var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--ink-muted);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
 .btn:disabled {
-  opacity: 0.45;
+  background: var(--surface-subtle);
+  color: var(--ink-muted);
+  border-color: var(--border-hairline);
   cursor: not-allowed;
   box-shadow: none;
 }
 
 .btn-sm {
-  height: 29px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 var(--space-3);
   font-size: 12px;
-  border-radius: 7px;
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #0a74e6 0%, var(--accent-hydraulic) 100%);
+  background: var(--accent-hydraulic);
   border-color: transparent;
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(0, 102, 204, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--ink-inverse);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #0769d4 0%, var(--accent-hydraulic-hover) 100%);
-  box-shadow: 0 6px 16px -4px rgba(0, 102, 204, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: var(--accent-hydraulic-hover);
+  border-color: transparent;
+  color: var(--ink-inverse);
 }
 
 .btn-success {
-  background: linear-gradient(180deg, #14934d 0%, var(--signal-emerald) 100%);
+  background: var(--signal-emerald);
   border-color: transparent;
-  color: #fff;
+  color: var(--ink-inverse);
 }
 
 .btn-success:hover:not(:disabled) {
-  background: #0d6836;
+  background: var(--signal-emerald-hover);
+  border-color: transparent;
+  color: var(--ink-inverse);
 }
 
 .btn-danger {
-  background: linear-gradient(180deg, #e0313c 0%, var(--signal-crimson) 100%);
+  background: var(--signal-crimson);
   border-color: transparent;
-  color: #fff;
+  color: var(--ink-inverse);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: #b01c25;
+  background: var(--signal-crimson-hover);
+  border-color: transparent;
+  color: var(--ink-inverse);
 }
 
 .btn-ghost {
@@ -227,17 +291,17 @@ body,
   border-color: transparent;
 }
 
-/* Fluid Form Controls */
+/* Precision Form Controls */
 .input,
 .select,
 .textarea {
-  height: 35px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface-elevated);
   color: var(--ink-primary);
-  font-family: inherit;
+  font-family: var(--font-sans);
   font-size: 13px;
   outline: none;
   transition: border-color var(--dur-fast) var(--ease-apple),
@@ -247,108 +311,121 @@ body,
 
 .textarea {
   height: auto;
-  padding: 9px 12px;
+  padding: var(--space-2) var(--space-3);
   resize: vertical;
   line-height: 1.55;
 }
 
 .input::placeholder,
 .textarea::placeholder {
-  color: #9aa3b2;
+  color: var(--ink-muted);
 }
 
-.input:hover:not(:focus),
-.select:hover:not(:focus),
-.textarea:hover:not(:focus) {
-  border-color: rgba(15, 23, 42, 0.26);
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--ink-muted);
 }
 
-.input:focus,
-.select:focus,
-.textarea:focus {
-  border-color: var(--accent-hydraulic);
-  box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.14);
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--accent-hydraulic);
+  outline-offset: -1px;
 }
 
-/* Precision Data Tables */
+/* High-Contrast Enterprise Data Tables */
 .data-table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
   font-size: 13px;
 }
 
 .data-table thead th {
   text-align: left;
-  padding: 10px 12px;
+  padding: var(--space-3);
   background: var(--surface-subtle);
-  color: var(--ink-muted);
-  font-size: 11.5px;
+  color: var(--ink-secondary);
   font-weight: 600;
-  letter-spacing: 0.015em;
-  border-top: 1px solid var(--border-hairline);
+  font-size: 12px;
   border-bottom: 1px solid var(--border-hairline);
   white-space: nowrap;
 }
 
-.data-table thead th:first-child { border-top-left-radius: 8px; }
-.data-table thead th:last-child { border-top-right-radius: 8px; }
-
 .data-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
-  transition: background-color 150ms var(--ease-apple);
+  color: var(--ink-primary);
 }
 
-.data-table tbody tr:last-child td { border-bottom: none; }
-.data-table tbody tr:hover td { background: rgba(0, 102, 204, 0.03); }
-.data-table tr.row-overdue td { background: rgba(209, 36, 47, 0.045); }
-.data-table tr.row-overdue:hover td { background: rgba(209, 36, 47, 0.08); }
+.data-table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-apple);
+}
 
-/* Apple Silky Page, Modal & Sheet Choreography */
+.data-table tbody tr:hover {
+  background: var(--surface-subtle);
+}
+
+/* Apple Silky Route & Sheet Transitions */
 .apple-page-enter-active {
-  transition: opacity 240ms var(--ease-apple), transform 260ms var(--ease-apple);
+  transition: opacity var(--dur-med) var(--ease-apple),
+    transform var(--dur-med) var(--ease-apple);
 }
+
 .apple-page-leave-active {
-  transition: opacity 140ms var(--ease-apple), transform 140ms var(--ease-apple);
+  transition: opacity 140ms var(--ease-apple),
+    transform 140ms var(--ease-apple);
 }
+
 .apple-page-enter-from {
   opacity: 0;
   transform: translateY(8px);
 }
+
 .apple-page-leave-to {
   opacity: 0;
   transform: translateY(-4px);
 }
 
-.apple-modal-enter-active {
-  transition: opacity 220ms var(--ease-apple);
-}
+.apple-modal-enter-active,
 .apple-modal-leave-active {
-  transition: opacity 160ms var(--ease-apple);
+  transition: opacity var(--dur-med) var(--ease-apple);
 }
+
+.apple-modal-enter-active .modal-box,
+.apple-modal-enter-active .cmd-box,
+.apple-modal-leave-active .modal-box,
+.apple-modal-leave-active .cmd-box {
+  transition: transform var(--dur-med) var(--ease-sheet),
+    opacity var(--dur-med) var(--ease-apple);
+}
+
 .apple-modal-enter-from,
 .apple-modal-leave-to {
   opacity: 0;
 }
-.apple-modal-enter-active .cmd-box,
-.apple-modal-enter-active .modal-box {
-  transition: transform 280ms var(--ease-sheet), opacity 220ms var(--ease-apple);
-}
-.apple-modal-leave-active .cmd-box,
-.apple-modal-leave-active .modal-box {
-  transition: transform 160ms var(--ease-apple), opacity 140ms var(--ease-apple);
-}
-.apple-modal-enter-from .cmd-box,
-.apple-modal-enter-from .modal-box {
+
+.apple-modal-enter-from .modal-box,
+.apple-modal-enter-from .cmd-box {
   opacity: 0;
-  transform: translateY(12px) scale(0.965);
+  transform: translateY(12px) scale(0.985);
 }
-.apple-modal-leave-to .cmd-box,
-.apple-modal-leave-to .modal-box {
+
+.apple-modal-leave-to .modal-box,
+.apple-modal-leave-to .cmd-box {
   opacity: 0;
-  transform: translateY(6px) scale(0.98);
+  transform: translateY(6px) scale(0.99);
+}
+
+@keyframes modalRise {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes drawerSlide {
+  from { opacity: 0.7; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes backdropFade {
@@ -356,114 +433,110 @@ body,
   to { opacity: 1; }
 }
 
-@keyframes modalRise {
-  from { opacity: 0; transform: translateY(12px) scale(0.965); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes drawerSlide {
-  from { transform: translateX(48px); opacity: 0.4; }
-  to { transform: translateX(0); opacity: 1; }
-}
-
+/* Frosted Glass Modals & Drawers (Elevation by shadow only, zero border clutter) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.38);
+  background: var(--surface-backdrop);
   backdrop-filter: saturate(160%) blur(10px);
   -webkit-backdrop-filter: saturate(160%) blur(10px);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 1000;
-  padding: 20px;
-  animation: backdropFade 200ms var(--ease-apple);
+  padding: var(--space-5);
+  animation: backdropFade 180ms var(--ease-apple);
 }
 
 .modal-box {
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--surface-elevated);
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--shadow-sheet);
   width: 100%;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: modalRise 280ms var(--ease-sheet);
+  animation: modalRise 240ms var(--ease-sheet);
 }
 
 .modal-head {
-  padding: 16px 22px;
+  padding: var(--space-4) var(--space-6);
   border-bottom: 1px solid var(--border-hairline);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--surface-modal-head);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .modal-head h3 {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
   color: var(--ink-primary);
 }
 
 .modal-body {
-  padding: 20px 22px;
+  padding: var(--space-5) var(--space-6);
   overflow-y: auto;
   flex: 1;
 }
 
 .modal-foot {
-  padding: 14px 22px;
+  padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--border-hairline);
   background: var(--surface-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.34);
-  backdrop-filter: saturate(150%) blur(8px);
-  -webkit-backdrop-filter: saturate(150%) blur(8px);
+  background: var(--surface-backdrop);
+  backdrop-filter: saturate(160%) blur(8px);
+  -webkit-backdrop-filter: saturate(160%) blur(8px);
   display: flex;
   justify-content: flex-end;
   z-index: 1000;
-  animation: backdropFade 200ms var(--ease-apple);
+  animation: backdropFade 180ms var(--ease-apple);
 }
 
 .drawer-box {
   width: min(820px, 95vw);
   height: 100vh;
-  background: #fff;
-  box-shadow: -16px 0 48px rgba(15, 23, 42, 0.18);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-drawer);
   display: flex;
   flex-direction: column;
-  animation: drawerSlide 340ms var(--ease-sheet);
+  animation: drawerSlide 280ms var(--ease-sheet);
 }
 
 .toast-bar {
   position: fixed;
-  top: 20px;
-  right: 24px;
+  top: var(--space-5);
+  right: var(--space-6);
   z-index: 2000;
-  padding: 11px 18px;
-  border-radius: 10px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
   font-size: 13px;
-  font-weight: 600;
-  backdrop-filter: saturate(180%) blur(16px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.2);
-  animation: modalRise 260ms var(--ease-spring);
+  font-weight: 500;
+  box-shadow: var(--shadow-toast);
+  animation: modalRise 220ms var(--ease-apple);
 }
 
-.toast-ok { background: rgba(16, 124, 65, 0.94); color: #fff; }
-.toast-err { background: rgba(209, 36, 47, 0.94); color: #fff; }
+.toast-ok {
+  background: var(--signal-emerald);
+  color: var(--ink-inverse);
+}
+
+.toast-err {
+  background: var(--signal-crimson);
+  color: var(--ink-inverse);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
