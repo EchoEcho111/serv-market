@@ -178,13 +178,7 @@ onBeforeUnmount(() => {
       <section class="form-sheet" :class="{ visible: !isPre }" aria-label="企业账号登录">
         <div class="form-container">
           <header class="form-head">
-            <div class="head-row">
-              <h1>账号登录</h1>
-              <div class="step-dots" aria-hidden="true">
-                <span class="s-dot" :class="{ active: username.trim().length > 0 }"></span>
-                <span class="s-dot" :class="{ active: password.length > 0 }"></span>
-              </div>
-            </div>
+            <h1>账号登录</h1>
             <p class="head-sub">请使用您的企业工号或系统账号进入工作台</p>
           </header>
 
@@ -413,13 +407,6 @@ onBeforeUnmount(() => {
   margin-bottom: var(--space-6);
 }
 
-.head-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .form-head h1 {
   margin: 0;
   font-size: 30px;
@@ -427,26 +414,6 @@ onBeforeUnmount(() => {
   line-height: 1.15;
   color: var(--ink-primary);
   text-wrap: balance;
-}
-
-.step-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.s-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--border-strong);
-  transition: background-color var(--dur-fast) var(--ease-apple),
-    transform var(--dur-fast) var(--ease-apple);
-}
-
-.s-dot.active {
-  background: var(--accent-hydraulic);
-  transform: scale(1.15);
 }
 
 .head-sub {
