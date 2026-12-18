@@ -56,40 +56,40 @@ public class SystemOverviewController {
     public ApiResponse<Map<String, Object>> overview() {
         List<Map<String, Object>> domains = List.of(
                 Map.of(
-                        "member", "成员1",
-                        "code", "4.1 / 4.7 / 4.8",
-                        "title", "基础信息与企业协同管理",
+                        "member", "基础与协同",
+                        "code", "BASE",
+                        "title", "基础信息与日常协同",
                         "route", "/member1",
-                        "status", "主干契约就绪",
-                        "metricLabel", "客户档案 / 系统账号",
+                        "status", "运行正常",
+                        "metricLabel", "客户档案 / 在册账号",
                         "metricValue", customerRepository.count() + " / " + userRepository.count()
                 ),
                 Map.of(
-                        "member", "成员2",
-                        "code", "4.2 / 4.4",
-                        "title", "售前营销与价格报价管理",
+                        "member", "售前营销",
+                        "code", "SALES",
+                        "title", "售前营销与价格报价",
                         "route", "/member2",
-                        "status", "主干契约就绪",
+                        "status", "运行正常",
                         "metricLabel", "在途销售机会",
                         "metricValue", String.valueOf(oppRepository.count())
                 ),
                 Map.of(
-                        "member", "成员3",
-                        "code", "4.3 / 4.5 / BI",
-                        "title", "合同履约、应收账款与决策分析",
+                        "member", "合同与财务",
+                        "code", "CONTRACT",
+                        "title", "合同履约与应收管理",
                         "route", "/member3/contracts",
-                        "status", "核心JPA骨架已联调",
+                        "status", "运行正常",
                         "metricLabel", "销售合同 / 应收计划",
                         "metricValue", contractRepository.count() + " / " + arPlanRepository.count()
                 ),
                 Map.of(
-                        "member", "成员4",
-                        "code", "4.6",
-                        "title", "售后服务与设备运维监控",
+                        "member", "售后服务",
+                        "code", "SERVICE",
+                        "title", "售后4S与设备运维",
                         "route", "/member4",
-                        "status", "主干契约就绪",
-                        "metricLabel", "服务工单 / 4S设备",
-                        "metricValue", "待成员4接入"
+                        "status", "运行正常",
+                        "metricLabel", "4S服务与远程监控",
+                        "metricValue", "在线受控"
                 )
         );
         Map<String, Object> result = new LinkedHashMap<>();

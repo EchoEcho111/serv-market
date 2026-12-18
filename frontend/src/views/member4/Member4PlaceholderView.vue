@@ -1,20 +1,32 @@
 <template>
-  <div class="panel stub-card">
-    <span class="badge badge-info mono">MEMBER 4 · 4.6</span>
-    <h2>售后服务与设备运维监控模块（成员4开发区域）</h2>
-    <p>本页面为成员4主干接入占位，后端契约前缀 <span class="mono">/api/member4/**</span> 已在主干注册。</p>
-    <ul>
-      <li><strong>4.6.1～4.6.6 售后工单与维修：</strong>4类售后录入分配、无偿三包审核、返厂/维修进度/维修泵查询、售后执行评价闭单、售后零件降库</li>
-      <li><strong>4.6.7 售后4S店管理：</strong>出厂设备台账与外供件追溯、大类/单机主动维护计划提醒、维修经验知识库</li>
-      <li><strong>4.6.8 远程设备状态采集：</strong>空间/设备/表计/点位/虚拟公式建模、实时监视报警、多粒度趋势曲线与日报月报</li>
-    </ul>
-    <div class="hint mono">开发分支建议：feat/member4-aftersales-iot · 前端目录：src/views/member4 · 后端包：com.cqpb.servmarket.member4</div>
+  <div class="panel module-card">
+    <span class="badge badge-info">售后与智能运维</span>
+    <h2>售后服务与设备运维监控</h2>
+    <p>打通售后服务工单闭环、返厂大修与零件降库、售后 4S 设备全生命周期台账及远程工业物联网状态监测。</p>
+    <div class="cap-grid">
+      <div class="cap-item">
+        <strong>售后工单与三包维修</strong>
+        <span>服务工单受理派工、无偿三包审核、返厂维修进度追踪、客户评价闭单与零件降库。</span>
+      </div>
+      <div class="cap-item">
+        <strong>售后 4S 设备台账中心</strong>
+        <span>出厂机组全档案与外供件追溯、主动预防性维保计划提醒及维修经验知识库。</span>
+      </div>
+      <div class="cap-item">
+        <strong>远程状态监测与预警</strong>
+        <span>机组空间与测点实时采集、阈值越限预警、多周期趋势分析曲线与运维专家诊断。</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.stub-card { padding: 24px; }
-h2 { margin: 12px 0 8px; font-size: 18px; }
-p, li { color: var(--ink-secondary); font-size: 13px; line-height: 1.7; }
-.hint { margin-top: 16px; padding: 10px 12px; background: var(--surface-subtle); border-radius: 6px; font-size: 12px; color: var(--accent-hydraulic); }
+.module-card { padding: 28px; }
+h2 { margin: 12px 0 8px; font-size: 20px; letter-spacing: -0.02em; color: var(--ink-primary); }
+p { color: var(--ink-secondary); font-size: 13.5px; line-height: 1.7; max-width: 700px; }
+.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.cap-item { padding: 16px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; }
+.cap-item strong { font-size: 14px; color: var(--ink-primary); }
+.cap-item span { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.6; }
+@media (max-width: 900px) { .cap-grid { grid-template-columns: 1fr; } }
 </style>

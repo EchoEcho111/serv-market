@@ -193,7 +193,7 @@ onMounted(loadList)
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td colspan="7" class="empty">正在查询Spring Data JPA合同数据...</td>
+              <td colspan="7" class="empty">正在加载销售合同数据...</td>
             </tr>
             <tr v-else-if="rows.length === 0">
               <td colspan="7" class="empty">未查询到符合条件的销售合同</td>
@@ -291,28 +291,34 @@ onMounted(loadList)
       </div>
     </section>
 
-    <ContractFormModal
-      v-if="showFormModal"
-      :edit-contract="editingContract"
-      @close="showFormModal = false"
-      @saved="onSaved"
-    />
+    <Transition name="apple-modal">
+      <ContractFormModal
+        v-if="showFormModal"
+        :edit-contract="editingContract"
+        @close="showFormModal = false"
+        @saved="onSaved"
+      />
+    </Transition>
 
-    <ApprovalConfigModal
-      v-if="approvalTarget"
-      :contract-id="approvalTarget.id"
-      :contract-no="approvalTarget.contractNo"
-      :project-name="approvalTarget.projectName"
-      @close="approvalTarget = null"
-      @submitted="onSubmitted"
-    />
+    <Transition name="apple-modal">
+      <ApprovalConfigModal
+        v-if="approvalTarget"
+        :contract-id="approvalTarget.id"
+        :contract-no="approvalTarget.contractNo"
+        :project-name="approvalTarget.projectName"
+        @close="approvalTarget = null"
+        @submitted="onSubmitted"
+      />
+    </Transition>
 
-    <ContractDetailDrawer
-      v-if="detailContractId !== null"
-      :contract-id="detailContractId"
-      @close="detailContractId = null"
-      @updated="onDrawerUpdated"
-    />
+    <Transition name="apple-modal">
+      <ContractDetailDrawer
+        v-if="detailContractId !== null"
+        :contract-id="detailContractId"
+        @close="detailContractId = null"
+        @updated="onDrawerUpdated"
+      />
+    </Transition>
   </div>
 </template>
 

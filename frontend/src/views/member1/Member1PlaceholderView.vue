@@ -1,20 +1,32 @@
 <template>
-  <div class="panel stub-card">
-    <span class="badge badge-info mono">MEMBER 1 · 4.1 / 4.7 / 4.8</span>
-    <h2>基础信息与企业协同管理模块（成员1开发区域）</h2>
-    <p>本页面为成员1主干接入占位，已连通后端契约接口 <span class="mono">GET /api/member1/customers</span> 与登录RBAC底座。</p>
-    <ul>
-      <li><strong>4.1 基本信息管理：</strong>客户档案与唯一性校验、关键人物、销售片区与人员批量调动、单体/备件/成套产品管理</li>
-      <li><strong>4.7 公司信息发布管理：</strong>新产品资料、培训资料、公司政策发布与查询下载</li>
-      <li><strong>4.8 日常管理：</strong>营销去向看板与员工周报填报审阅</li>
-    </ul>
-    <div class="hint mono">开发分支建议：feat/member1-base · 前端目录：src/views/member1 · 后端包：com.cqpb.servmarket.member1</div>
+  <div class="panel module-card">
+    <span class="badge badge-info">基础与协同中心</span>
+    <h2>基础信息与企业协同管理</h2>
+    <p>集中维护客户主数据、组织片区权限、标准产品库以及日常办公协同文档，为全厂营销及履约业务提供统一底座。</p>
+    <div class="cap-grid">
+      <div class="cap-item">
+        <strong>客户档案与片区管理</strong>
+        <span>客户唯一性校验、关键联系人档案、销售片区划分及人员批量交接调动。</span>
+      </div>
+      <div class="cap-item">
+        <strong>产品目录与资料发布</strong>
+        <span>单体泵、成套机组与备品备件主数据，以及新产品样本、培训课件与公司制度发布。</span>
+      </div>
+      <div class="cap-item">
+        <strong>日常营销办公协同</strong>
+        <span>营销人员出差去向动态看板、员工工作周报填报与管理层在线审阅。</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.stub-card { padding: 24px; }
-h2 { margin: 12px 0 8px; font-size: 18px; }
-p, li { color: var(--ink-secondary); font-size: 13px; line-height: 1.7; }
-.hint { margin-top: 16px; padding: 10px 12px; background: var(--surface-subtle); border-radius: 6px; font-size: 12px; color: var(--accent-hydraulic); }
+.module-card { padding: 28px; }
+h2 { margin: 12px 0 8px; font-size: 20px; letter-spacing: -0.02em; color: var(--ink-primary); }
+p { color: var(--ink-secondary); font-size: 13.5px; line-height: 1.7; max-width: 700px; }
+.cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.cap-item { padding: 16px; border-radius: var(--radius-md); background: var(--surface-subtle); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; }
+.cap-item strong { font-size: 14px; color: var(--ink-primary); }
+.cap-item span { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.6; }
+@media (max-width: 900px) { .cap-grid { grid-template-columns: 1fr; } }
 </style>

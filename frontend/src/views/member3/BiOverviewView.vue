@@ -231,7 +231,7 @@ onUnmounted(() => {
     <!-- 指挥大屏筛选顶条 -->
     <section class="panel bi-header">
       <div>
-        <div class="eyebrow mono">DECISION INTELLIGENCE · REAL-TIME JPA ANALYTICS</div>
+        <div class="eyebrow mono">DECISION INTELLIGENCE · REAL-TIME ANALYTICS</div>
         <h2>重庆水泵厂经营决策分析指挥看板（BI）</h2>
         <p>实时聚合合同签约、四级审批、降库增效、生产履约与应收账龄数据，支持按销售片区与业务部门动态下钻。</p>
       </div>

@@ -2,156 +2,151 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck, User } from 'lucide-vue-next'
+import { ArrowRight, Eye, EyeOff, Lock, User } from 'lucide-vue-next'
 
 const router = useRouter()
 const auth = useAuthStore()
 
-const username = ref('admin')
-const password = ref('123456')
+const savedUser = localStorage.getItem('cqpb_remember_user') || ''
+const username = ref(savedUser)
+const password = ref('')
+const rememberUser = ref(Boolean(savedUser))
 const showPwd = ref(false)
 const loading = ref(false)
 const errorMsg = ref('')
-
-const presets = [
-  { label: '系统管理员', scope: '全厂权限', user: 'admin' },
-  { label: '销售内勤', scope: '报价/核销', user: 'sales_clerk' },
-  { label: '片区负责人', scope: '①级审批', user: 'area_mgr' },
-  { label: '部门负责人', scope: '②级审批', user: 'dept_mgr' },
-  { label: '公司领导', scope: '③级/调价', user: 'exec_lead' },
-  { label: '财务总监', scope: '④级终审', user: 'cfo' }
-]
 
 async function onSubmit() {
   errorMsg.value = ''
   loading.value = true
   try {
-    await auth.login(username.value.trim(), password.value)
+    const u = username.value.trim()
+    await auth.login(u, password.value)
+    if (rememberUser.value) {
+      localStorage.setItem('cqpb_remember_user', u)
+    } else {
+      localStorage.removeItem('cqpb_remember_user')
+    }
     router.push('/workbench')
   } catch (e: unknown) {
-    errorMsg.value = e instanceof Error ? e.message : '登录失败'
+    errorMsg.value = e instanceof Error ? e.message : '账号或密码错误，请重试'
   } finally {
     loading.value = false
   }
-}
-
-function fillAccount(u: string) {
-  username.value = u
-  password.value = '123456'
 }
 </script>
 
 <template>
   <div class="login-page">
-    <!-- Left: Precision Industrial Blueprint Hero -->
+    <!-- Left: Chongqing Pump Precision Blueprint Showcase -->
     <section class="login-hero">
       <div class="blueprint-grid" aria-hidden="true"></div>
 
       <div class="hero-inner">
         <div class="brand-row">
           <div class="brand-emblem mono">CQPB</div>
-          <div class="hero-tag mono">CHONGQING PUMP · INTEGRATED MARKETING & 4S OPERATIONS</div>
+          <div class="hero-tag">重庆水泵厂有限责任公司</div>
         </div>
 
         <h1 class="hero-title">
-          重庆水泵厂<br />
-          <span class="title-accent">营销及服务一体化</span>管理系统
+          营销及服务<br />
+          <span class="title-accent">一体化管理系统</span>
         </h1>
 
         <p class="hero-desc">
-          面向重型高压多级离心泵、核二级辅泵与海上注水成套装备的工业级全生命周期平台，贯通客户主数据、降库报价、四级合同审批、FIFO应收核销与远程运行诊断。
+          聚焦重型高压离心泵、核二级辅助给水泵与成套撬装装备全生命周期运营，统一协同客户档案、售前报价、合同审批、应收核销与 4S 远程运维服务。
         </p>
 
-        <!-- Signature Element: Precision Hydraulic Pump Blueprint SVG -->
+        <!-- Custom Hydraulic Multistage Pump Blueprint -->
         <div class="schematic-card">
           <div class="sc-head">
-            <span class="mono sc-code">HYDRAULIC TELEMETRY · DG155-67×9</span>
-            <span class="sc-live"><i class="pulse-dot"></i> 全链路在线</span>
+            <span class="mono sc-code">DG155-67×9 · 高压多级离心泵水力曲线</span>
+            <span class="sc-live"><i class="pulse-dot"></i> 运行受控</span>
           </div>
           <svg viewBox="0 0 520 124" class="pump-svg" role="img" aria-label="高压多级泵水力运行蓝图">
             <defs>
               <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.2" />
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25" />
                 <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.95" />
                 <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.95" />
               </linearGradient>
               <linearGradient id="curveFill" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#0f5cd7" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#0f5cd7" stop-opacity="0" />
+                <stop offset="0%" stop-color="#0066cc" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#0066cc" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <!-- Engineering horizontal hairlines -->
             <line x1="12" y1="24" x2="508" y2="24" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
             <line x1="12" y1="62" x2="508" y2="62" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4" />
             <line x1="12" y1="100" x2="508" y2="100" stroke="rgba(148,163,184,0.18)" />
-            <!-- Multistage pump casing cross-section (left) -->
-            <rect x="20" y="34" width="144" height="56" rx="6" fill="rgba(15,92,215,0.14)" stroke="#3b82f6" stroke-width="1.3" />
+            <rect x="20" y="34" width="144" height="56" rx="6" fill="rgba(0,102,204,0.16)" stroke="#3b82f6" stroke-width="1.3" />
             <line x1="8" y1="62" x2="178" y2="62" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6 3" />
             <rect x="38" y="42" width="16" height="40" rx="2" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.1" />
             <rect x="62" y="42" width="16" height="40" rx="2" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.1" />
             <rect x="86" y="42" width="16" height="40" rx="2" fill="rgba(56,189,248,0.34)" stroke="#38bdf8" stroke-width="1.1" />
             <rect x="110" y="42" width="16" height="40" rx="2" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.1" />
             <rect x="134" y="42" width="16" height="40" rx="2" fill="rgba(245,158,11,0.38)" stroke="#f59e0b" stroke-width="1.1" />
-            <text x="20" y="114" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">STAGE 1-9 IMPELLER</text>
-            <!-- Hydraulic head/efficiency curve (right) -->
+            <text x="20" y="114" fill="#94a3b8" font-size="9.5" font-family="SF Mono, JetBrains Mono, monospace">STAGE 1-9 IMPELLER</text>
             <path d="M 210 96 C 265 40, 340 28, 405 34 C 445 38, 478 52, 504 68 L 504 100 L 210 100 Z" fill="url(#curveFill)" />
             <path d="M 210 96 C 265 40, 340 28, 405 34 C 445 38, 478 52, 504 68" fill="none" stroke="url(#flowGrad)" stroke-width="2.4" stroke-linecap="round" />
             <circle cx="358" cy="31" r="4.5" fill="#f59e0b" />
             <circle cx="358" cy="31" r="9" fill="none" stroke="rgba(245,158,11,0.45)" stroke-width="1.2" />
-            <text x="372" y="26" fill="#fde68a" font-size="9.5" font-family="JetBrains Mono, monospace">BEP · 155m³/h · 603m</text>
-            <text x="210" y="114" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, monospace">Q-H PERFORMANCE ENVELOPE</text>
+            <text x="372" y="26" fill="#fde68a" font-size="9.5" font-family="SF Mono, JetBrains Mono, monospace">BEP · 155m³/h · 603m</text>
+            <text x="210" y="114" fill="#94a3b8" font-size="9.5" font-family="SF Mono, JetBrains Mono, monospace">Q-H PERFORMANCE ENVELOPE</text>
           </svg>
         </div>
 
         <div class="hero-grid">
           <div class="hero-metric">
-            <div class="mono m-code">01 · 4.1 / 4.7 / 4.8</div>
-            <div class="m-name">客户360°与协同底座</div>
+            <div class="m-name">客户主数据与日常协同</div>
+            <div class="m-sub">客户全景视图 · 片区人员 · 公司资讯</div>
           </div>
           <div class="hero-metric">
-            <div class="mono m-code">02 · 4.2 / 4.4</div>
-            <div class="m-name">商机报价与7参数降库</div>
+            <div class="m-name">售前商机与降库报价</div>
+            <div class="m-sub">分部门价格本 · 7 参数呆滞匹配</div>
           </div>
           <div class="hero-metric">
-            <div class="mono m-code">03 · 4.3 / 4.5 / BI</div>
-            <div class="m-name">四级会签与FIFO应收</div>
+            <div class="m-name">合同会签与应收核销</div>
+            <div class="m-sub">多级审批流 · 生产追踪 · 经营分析</div>
           </div>
           <div class="hero-metric">
-            <div class="mono m-code">04 · 4.6</div>
-            <div class="m-name">4S主动维保与远程诊断</div>
+            <div class="m-name">4S 售后与远程监测</div>
+            <div class="m-sub">工单闭环 · 主动维保 · 专家诊断</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Right: Calm Studio Authentication Card -->
+    <!-- Right: Clean Apple-Minimal Enterprise Sign-In -->
     <section class="login-box-wrap">
       <form class="login-card panel" @submit.prevent="onSubmit">
         <div class="card-head">
-          <div class="shield-pill">
-            <ShieldCheck :size="15" />
-            <span>JWT 无状态认证 · RBAC 角色隔离</span>
-          </div>
-          <h2 class="card-title">登录工作台</h2>
-          <p class="card-sub">输入企业账号密码，或选择下方内置演示角色体验审批流</p>
+          <h2 class="card-title">账号登录</h2>
+          <p class="card-sub">请使用企业员工账号登录工作台</p>
         </div>
 
         <div class="field">
-          <label>登录账号</label>
+          <label for="login-username">账号</label>
           <div class="inp-wrap">
             <User :size="15" class="inp-ic" />
-            <input v-model="username" type="text" placeholder="请输入账号" autocomplete="username" required />
+            <input
+              id="login-username"
+              v-model="username"
+              type="text"
+              placeholder="请输入企业账号"
+              autocomplete="username"
+              required
+            />
           </div>
         </div>
 
         <div class="field">
-          <label>登录密码</label>
+          <label for="login-password">密码</label>
           <div class="inp-wrap">
             <Lock :size="15" class="inp-ic" />
             <input
+              id="login-password"
               v-model="password"
               :type="showPwd ? 'text' : 'password'"
-              placeholder="请输入密码"
+              placeholder="请输入登录密码"
               autocomplete="current-password"
               required
             />
@@ -162,31 +157,22 @@ function fillAccount(u: string) {
           </div>
         </div>
 
+        <div class="aux-row">
+          <label class="remember-lbl">
+            <input v-model="rememberUser" type="checkbox" />
+            <span>记住登录账号</span>
+          </label>
+        </div>
+
         <div v-if="errorMsg" class="error-box">{{ errorMsg }}</div>
 
         <button type="submit" class="btn btn-primary submit-btn" :disabled="loading">
-          <span>{{ loading ? '正在验证身份...' : '进入全链路工作台' }}</span>
+          <span>{{ loading ? '正在登录...' : '登录系统' }}</span>
           <ArrowRight v-if="!loading" :size="15" />
         </button>
 
-        <div class="preset-block">
-          <div class="preset-title">
-            <span>演示角色一键填充</span>
-            <span class="mono pwd-tag">默认密码 123456</span>
-          </div>
-          <div class="preset-grid">
-            <button
-              v-for="p in presets"
-              :key="p.user"
-              type="button"
-              class="preset-chip"
-              :class="{ active: username === p.user }"
-              @click="fillAccount(p.user)"
-            >
-              <span class="pc-name">{{ p.label }}</span>
-              <span class="pc-scope mono">{{ p.scope }}</span>
-            </button>
-          </div>
+        <div class="card-foot">
+          <span>重庆水泵厂有限责任公司 · 企业内部专用系统</span>
         </div>
       </form>
     </section>
@@ -197,17 +183,17 @@ function fillAccount(u: string) {
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1.28fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
   background: var(--surface-canvas);
 }
 
 .login-hero {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(circle at 82% 18%, rgba(15, 92, 215, 0.34), transparent 46%),
+  background: radial-gradient(circle at 82% 18%, rgba(0, 102, 204, 0.34), transparent 46%),
     linear-gradient(155deg, #070d18 0%, #0d1a30 58%, #0a254d 100%);
   color: #edf2f7;
-  padding: 52px 56px;
+  padding: 56px;
   display: flex;
   align-items: center;
 }
@@ -227,38 +213,40 @@ function fillAccount(u: string) {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
+  animation: modalRise 420ms var(--ease-apple);
 }
 
 .brand-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .brand-emblem {
   padding: 5px 10px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #1668eb, #0b4ab0);
+  border-radius: 7px;
+  background: linear-gradient(135deg, #0a74e6, #0055b3);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  box-shadow: 0 4px 14px rgba(15, 92, 215, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 102, 204, 0.42);
 }
 
 .hero-tag {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: #f6c478;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
 }
 
 .hero-title {
-  font-size: 36px;
+  font-size: 38px;
   line-height: 1.22;
   margin: 0 0 14px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: #ffffff;
 }
 
@@ -272,17 +260,17 @@ function fillAccount(u: string) {
 .hero-desc {
   color: #b2c4da;
   font-size: 13.5px;
-  line-height: 1.7;
-  margin: 0 0 26px;
+  line-height: 1.75;
+  margin: 0 0 28px;
 }
 
 .schematic-card {
   margin-bottom: 22px;
   padding: 14px 16px 10px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(11, 18, 32, 0.62);
   border: 1px solid rgba(148, 163, 184, 0.18);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
 }
 
 .sc-head {
@@ -295,7 +283,7 @@ function fillAccount(u: string) {
 
 .sc-code {
   color: #93c5fd;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
 
 .sc-live {
@@ -327,22 +315,22 @@ function fillAccount(u: string) {
 }
 
 .hero-metric {
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.045);
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.m-code {
-  font-size: 11px;
-  color: #7dd3fc;
-  margin-bottom: 3px;
 }
 
 .m-name {
   font-size: 13px;
   font-weight: 600;
-  color: #f1f5f9;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+
+.m-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
 }
 
 .login-box-wrap {
@@ -353,43 +341,31 @@ function fillAccount(u: string) {
 
 .login-card {
   width: 100%;
-  max-width: 428px;
-  padding: 32px 32px 28px;
-  border-radius: var(--radius-lg);
+  max-width: 400px;
+  padding: 36px 34px 28px;
+  border-radius: 18px;
+  animation: modalRise 380ms var(--ease-sheet);
 }
 
 .card-head {
-  margin-bottom: 22px;
-}
-
-.shield-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-hydraulic-soft);
-  color: var(--accent-hydraulic);
-  font-size: 11.5px;
-  font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 26px;
 }
 
 .card-title {
-  margin: 0 0 4px;
-  font-size: 22px;
-  font-weight: 800;
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .card-sub {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-muted);
 }
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .field label {
@@ -397,7 +373,7 @@ function fillAccount(u: string) {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .inp-wrap {
@@ -415,35 +391,37 @@ function fillAccount(u: string) {
 
 .inp-wrap input {
   width: 100%;
-  height: 40px;
-  padding: 0 36px 0 36px;
+  height: 42px;
+  padding: 0 38px 0 38px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   font-family: inherit;
   font-size: 14px;
   color: var(--ink-primary);
   background: #fff;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color var(--dur-fast) var(--ease-apple),
+    box-shadow var(--dur-fast) var(--ease-apple);
 }
 
 .inp-wrap input:focus {
   border-color: var(--accent-hydraulic);
-  box-shadow: 0 0 0 3px rgba(15, 92, 215, 0.14);
+  box-shadow: 0 0 0 3.5px rgba(0, 102, 204, 0.14);
 }
 
 .eye-btn {
   position: absolute;
   right: 8px;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border: none;
   background: transparent;
   color: #64748b;
   cursor: pointer;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 6px;
+  transition: background-color 140ms var(--ease-apple), color 140ms var(--ease-apple);
 }
 
 .eye-btn:hover {
@@ -451,10 +429,26 @@ function fillAccount(u: string) {
   color: var(--ink-primary);
 }
 
+.aux-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.remember-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
 .error-box {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   padding: 9px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--signal-crimson-soft);
   color: var(--signal-crimson);
   font-size: 12.5px;
@@ -463,79 +457,19 @@ function fillAccount(u: string) {
 
 .submit-btn {
   width: 100%;
-  height: 42px;
-  font-size: 14px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14.5px;
   font-weight: 600;
-  margin-top: 4px;
 }
 
-.preset-block {
-  margin-top: 22px;
+.card-foot {
+  margin-top: 26px;
   padding-top: 16px;
   border-top: 1px solid var(--border-hairline);
-}
-
-.preset-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
+  text-align: center;
+  font-size: 11.5px;
   color: var(--ink-muted);
-  margin-bottom: 10px;
-}
-
-.pwd-tag {
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border-hairline);
-  color: var(--ink-secondary);
-}
-
-.preset-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.preset-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 7px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-hairline);
-  background: var(--surface-subtle);
-  color: var(--ink-secondary);
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.14s ease;
-}
-
-.pc-name {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.pc-scope {
-  font-size: 10.5px;
-  color: var(--ink-muted);
-}
-
-.preset-chip:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
-}
-
-.preset-chip.active {
-  border-color: var(--accent-hydraulic);
-  background: var(--accent-hydraulic-soft);
-  color: var(--accent-hydraulic);
-}
-
-.preset-chip.active .pc-scope {
-  color: var(--accent-hydraulic);
 }
 
 @media (max-width: 960px) {

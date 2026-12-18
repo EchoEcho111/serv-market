@@ -20,49 +20,49 @@ const router = createRouter({
           path: 'workbench',
           name: 'workbench',
           component: () => import('@/views/WorkbenchView.vue'),
-          meta: { title: '全链路工作台', moduleCode: 'SYS' }
+          meta: { title: '工作台' }
         },
         {
           path: 'member1',
           name: 'member1',
           component: () => import('@/views/member1/Member1PlaceholderView.vue'),
-          meta: { title: '基础信息与企业协同（成员1）', moduleCode: '4.1/4.7/4.8' }
+          meta: { title: '基础信息与日常协同' }
         },
         {
           path: 'member2',
           name: 'member2',
           component: () => import('@/views/member2/Member2PlaceholderView.vue'),
-          meta: { title: '售前营销与价格报价（成员2）', moduleCode: '4.2/4.4' }
+          meta: { title: '销售管理与价格本' }
         },
         {
           path: 'member3/contracts',
           name: 'member3-contracts',
           component: () => import('@/views/member3/ContractListView.vue'),
-          meta: { title: '合同基本信息与四级审批', moduleCode: '4.3.1' }
+          meta: { title: '合同管理与审批' }
         },
         {
           path: 'member3/execution',
           name: 'member3-execution',
           component: () => import('@/views/member3/ContractExecutionView.vue'),
-          meta: { title: '合同生产执行动态追踪', moduleCode: '4.3.2' }
+          meta: { title: '生产执行跟踪' }
         },
         {
           path: 'member3/receivables',
           name: 'member3-receivables',
           component: () => import('@/views/member3/ReceivablesView.vue'),
-          meta: { title: '应收账款与FIFO自动核销', moduleCode: '4.5' }
+          meta: { title: '应收账款核销' }
         },
         {
           path: 'member3/bi',
           name: 'member3-bi',
           component: () => import('@/views/member3/BiOverviewView.vue'),
-          meta: { title: '经营决策分析BI指挥大屏', moduleCode: 'BI' }
+          meta: { title: '经营决策分析' }
         },
         {
           path: 'member4',
           name: 'member4',
           component: () => import('@/views/member4/Member4PlaceholderView.vue'),
-          meta: { title: '售后服务与设备运维（成员4）', moduleCode: '4.6' }
+          meta: { title: '售后4S与远程监控' }
         }
       ]
     }

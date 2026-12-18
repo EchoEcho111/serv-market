@@ -276,10 +276,10 @@ onMounted(loadAll)
       <div class="tabs-header">
         <div class="tab-btns">
           <button class="tab-btn" :class="{ active: activeTab === 'plans' }" @click="activeTab = 'plans'">
-            4.5.1 / 4.5.3 应收账多维查询与催款提醒
+            应收账多维查询与催款提醒
           </button>
           <button class="tab-btn" :class="{ active: activeTab === 'receipt' }" @click="activeTab = 'receipt'">
-            <Wallet :size="14" /> 4.5.2 到款录入与FIFO自动消账
+            <Wallet :size="14" /> 到款录入与FIFO自动消账
           </button>
           <button class="tab-btn" :class="{ active: activeTab === 'compare' }" @click="activeTab = 'compare'">
             按合同实绩偏差对比视图
@@ -393,7 +393,7 @@ onMounted(loadAll)
       <div v-show="activeTab === 'receipt'" class="tab-body">
         <div class="fifo-layout">
           <div class="panel form-card">
-            <h3>录入合同到款（4.5.2）</h3>
+            <h3>录入合同到款</h3>
             <p class="sub">录入回款后，系统在事务内自动按应付款时间由早到晚依次核销对应阶段，并同步更新合同已付额与客户欠款。</p>
 
             <div class="f-stack">
@@ -564,10 +564,11 @@ onMounted(loadAll)
     </section>
 
     <!-- 授权调整应付时间弹窗 -->
-    <div v-if="editingPlan" class="modal-backdrop" @click.self="editingPlan = null">
-      <div class="modal-box" style="max-width: 480px">
-        <div class="modal-head">
-          <h3>授权修改应收账应付时间（4.5.1）</h3>
+    <Transition name="apple-modal">
+      <div v-if="editingPlan" class="modal-backdrop" @click.self="editingPlan = null">
+        <div class="modal-box" style="max-width: 480px">
+          <div class="modal-head">
+            <h3>授权修改应收账应付时间</h3>
           <button class="btn btn-sm" @click="editingPlan = null"><X :size="15" /></button>
         </div>
         <div class="modal-body">
@@ -597,6 +598,7 @@ onMounted(loadAll)
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 

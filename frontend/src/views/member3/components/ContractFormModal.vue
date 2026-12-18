@@ -289,7 +289,7 @@ onMounted(async () => {
       <div class="modal-head">
         <div>
           <h3>{{ editContract ? `编辑销售合同 · ${editContract.contractNo}` : '新建销售合同（三页签一体化录入）' }}</h3>
-          <div class="sub-hint">对照技术附件图4.3.1-2/3/4：支持关联销售机会、导入降库品、100%业绩占比核验及自动同步应收账计划</div>
+          <div class="sub-hint">支持关联销售机会、导入降库品、100%业绩占比核验及自动同步应收账计划</div>
         </div>
         <button class="btn btn-sm" @click="emit('close')"><X :size="15" /></button>
       </div>
@@ -318,7 +318,7 @@ onMounted(async () => {
         <div v-show="activeTab === 'basic'" class="tab-pane">
           <div class="grid-4">
             <div class="f-item">
-              <label>关联销售机会（成员2）</label>
+              <label>关联销售机会</label>
               <select class="select" :value="form.oppId || ''" @change="onSelectOpportunity">
                 <option value="">-- 可选：拉取商机自动填充 --</option>
                 <option v-for="o in opportunities" :key="o.id" :value="o.id">
@@ -353,7 +353,7 @@ onMounted(async () => {
             </div>
 
             <div class="f-item span-2">
-              <label>订货单位（成员1正式客户档案）*</label>
+              <label>订货单位 *</label>
               <select class="select" :value="form.customerId || ''" @change="onSelectCustomer">
                 <option value="">-- 选择正式订货单位 --</option>
                 <option v-for="c in customers" :key="c.id" :value="c.id">
@@ -456,7 +456,7 @@ onMounted(async () => {
           <div v-if="stagnantItems.length" class="stagnant-drawer">
             <div class="stag-head">
               <PackagePlus :size="15" />
-              <strong>成员2已降库锁定产品（点击一键纳入本合同细目）</strong>
+              <strong>已降库锁定产品（点击一键纳入本合同细目）</strong>
             </div>
             <div class="stag-list">
               <button

@@ -87,9 +87,9 @@ onMounted(loadAll)
 
     <section class="panel head-strip">
       <div>
-        <div class="eyebrow mono">4.3.2 · MANUFACTURING EXECUTION TELEMETRY</div>
+        <div class="eyebrow mono">MANUFACTURING EXECUTION TELEMETRY</div>
         <h2>合同生产执行动态全景监控</h2>
-        <p>实时追踪各销售合同在设计、采购、生产、制造、装配及发运全链路履约进度，支持模拟ERP进度回写与里程碑审计留痕。</p>
+        <p>实时追踪各销售合同在设计、采购、生产、制造、装配及发运全链路履约进度，支持ERP进度同步回写与里程碑审计留痕。</p>
       </div>
       <div class="legend">
         <span class="leg-item"><i class="lg-dot done"></i>已完成</span>
@@ -159,7 +159,8 @@ onMounted(loadAll)
     </section>
 
     <!-- 更新进度与变更日志弹窗 -->
-    <div v-if="showUpdateModal && selectedContract" class="modal-backdrop" @click.self="showUpdateModal = false">
+    <Transition name="apple-modal">
+      <div v-if="showUpdateModal && selectedContract" class="modal-backdrop" @click.self="showUpdateModal = false">
       <div class="modal-box" style="max-width: 720px">
         <div class="modal-head">
           <div>
@@ -239,6 +240,7 @@ onMounted(loadAll)
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>
 

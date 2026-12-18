@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { fetchHealth } from '@/api/servMarket'
 import {
-  Activity,
   BarChart3,
   Briefcase,
   Command,
@@ -15,9 +14,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
-  RefreshCw,
   Search,
-  UserCheck,
   Wallet,
   Wrench,
   X
@@ -26,80 +23,58 @@ import {
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const healthStack = ref('连接后端中...')
-const healthUp = ref(false)
-const switching = ref(false)
+const healthUp = ref(true)
 const collapsed = ref(localStorage.getItem('cqpb_rail_collapsed') === '1')
 
-// Linear-grade Global Command Palette (Ctrl+K / Cmd+K)
 const cmdOpen = ref(false)
 const cmdQuery = ref('')
 const cmdInput = ref<HTMLInputElement | null>(null)
 
-const rolePresets = [
-  { username: 'admin', label: '管理员 (admin)' },
-  { username: 'sales_clerk', label: '销售内勤 · 刘晓梅' },
-  { username: 'area_mgr', label: '①片区负责人 · 李明远' },
-  { username: 'area_mgr2', label: '①片区负责人 · 周志强' },
-  { username: 'dept_mgr', label: '②部门负责人 · 王建军' },
-  { username: 'exec_lead', label: '③公司领导 · 张国华' },
-  { username: 'cfo', label: '④财务总监 · 陈淑芬' }
-]
-
 const navGroups = [
   {
-    label: '系统总览',
+    label: '总览',
     items: [
-      { to: '/workbench', title: '全链路工作台', code: 'SYS', icon: LayoutGrid }
+      { to: '/workbench', title: '工作台', icon: LayoutGrid }
     ]
   },
   {
-    label: '成员1 · 底座与协同',
+    label: '基础与协同',
     items: [
-      { to: '/member1', title: '基础信息与日常协同', code: '4.1/7/8', icon: Database }
+      { to: '/member1', title: '基础信息与日常协同', icon: Database }
     ]
   },
   {
-    label: '成员2 · 售前转化',
+    label: '售前营销',
     items: [
-      { to: '/member2', title: '销售管理与价格本', code: '4.2/4.4', icon: Briefcase }
+      { to: '/member2', title: '销售管理与价格本', icon: Briefcase }
     ]
   },
   {
-    label: '成员3 · 合同资金与决策',
+    label: '合同与财务',
     items: [
-      { to: '/member3/contracts', title: '合同管理与四级审批', code: '4.3.1', icon: FileSignature },
-      { to: '/member3/execution', title: '合同生产执行动态', code: '4.3.2', icon: Cpu },
-      { to: '/member3/receivables', title: '应收账款与FIFO核销', code: '4.5', icon: Wallet },
-      { to: '/member3/bi', title: '经营决策BI指挥大屏', code: 'BI', icon: BarChart3 }
+      { to: '/member3/contracts', title: '合同管理与审批', icon: FileSignature },
+      { to: '/member3/execution', title: '生产执行跟踪', icon: Cpu },
+      { to: '/member3/receivables', title: '应收账款核销', icon: Wallet },
+      { to: '/member3/bi', title: '经营决策分析', icon: BarChart3 }
     ]
   },
   {
-    label: '成员4 · 售后运维',
+    label: '售后服务',
     items: [
-      { to: '/member4', title: '售后4S与远程监控', code: '4.6', icon: Wrench }
+      { to: '/member4', title: '售后4S与远程监控', icon: Wrench }
     ]
   }
 ]
 
-const userInitial = computed(() => (auth.user?.realName || 'A').slice(0, 1))
+const userInitial = computed(() => (auth.user?.realName || '用').slice(0, 1))
 
 const filteredNavs = computed(() => {
   const q = cmdQuery.value.trim().toLowerCase()
   const flat = navGroups.flatMap((g) => g.items.map((it) => ({ ...it, group: g.label })))
   if (!q) return flat
   return flat.filter(
-    (it) =>
-      it.title.toLowerCase().includes(q) ||
-      it.code.toLowerCase().includes(q) ||
-      it.group.toLowerCase().includes(q)
+    (it) => it.title.toLowerCase().includes(q) || it.group.toLowerCase().includes(q)
   )
-})
-
-const filteredRoles = computed(() => {
-  const q = cmdQuery.value.trim().toLowerCase()
-  if (!q) return rolePresets
-  return rolePresets.filter((r) => r.label.toLowerCase().includes(q) || r.username.toLowerCase().includes(q))
 })
 
 function toggleRail() {
@@ -123,26 +98,6 @@ function handleLogout() {
   router.push('/login')
 }
 
-async function switchRoleByUsername(nextUser: string) {
-  if (!nextUser || nextUser === auth.user?.username) {
-    cmdOpen.value = false
-    return
-  }
-  switching.value = true
-  cmdOpen.value = false
-  try {
-    await auth.login(nextUser, '123456')
-    router.go(0)
-  } finally {
-    switching.value = false
-  }
-}
-
-async function handleRoleSwitch(e: Event) {
-  const target = e.target as HTMLSelectElement
-  await switchRoleByUsername(target.value)
-}
-
 function onGlobalKeydown(e: KeyboardEvent) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -158,10 +113,8 @@ onMounted(async () => {
   try {
     const h = await fetchHealth()
     healthUp.value = h.status === 'UP'
-    healthStack.value = h.stack
   } catch {
     healthUp.value = false
-    healthStack.value = '后端未连接'
   }
 })
 
@@ -176,10 +129,10 @@ onBeforeUnmount(() => {
       <div class="brand">
         <div class="brand-mark mono">CQPB</div>
         <div v-if="!collapsed" class="brand-copy">
-          <div class="brand-title">重泵营销服务一体化</div>
-          <div class="brand-sub mono">SPRING BOOT · JPA</div>
+          <div class="brand-title">重庆水泵厂</div>
+          <div class="brand-sub">营销及服务一体化</div>
         </div>
-        <button class="collapse-btn" :title="collapsed ? '展开导航栏' : '收起导航栏'" @click="toggleRail">
+        <button class="collapse-btn" :title="collapsed ? '展开侧栏' : '收起侧栏'" @click="toggleRail">
           <PanelLeftOpen v-if="collapsed" :size="15" />
           <PanelLeftClose v-else :size="15" />
         </button>
@@ -198,16 +151,15 @@ onBeforeUnmount(() => {
           >
             <component :is="item.icon" :size="16" class="nav-icon" />
             <span v-if="!collapsed" class="nav-text">{{ item.title }}</span>
-            <span v-if="!collapsed" class="nav-code mono">{{ item.code }}</span>
           </router-link>
         </div>
       </nav>
 
       <div class="rail-footer">
-        <div class="avatar mono">{{ userInitial }}</div>
+        <div class="avatar">{{ userInitial }}</div>
         <div v-if="!collapsed" class="user-card">
           <div class="user-name">{{ auth.user?.realName || '未登录' }}</div>
-          <div class="user-meta mono">{{ auth.user?.roleCode }} · {{ auth.user?.deptName }}</div>
+          <div class="user-meta">{{ auth.user?.deptName || '总部' }} · {{ auth.user?.areaName || '全厂' }}</div>
         </div>
         <button v-if="!collapsed" class="logout-btn" title="退出登录" @click="handleLogout">
           <LogOut :size="15" />
@@ -218,104 +170,88 @@ onBeforeUnmount(() => {
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
-          <span class="module-pill mono">{{ route.meta.moduleCode }}</span>
           <h1 class="page-title">{{ route.meta.title }}</h1>
         </div>
         <div class="topbar-right">
-          <button type="button" class="cmd-trigger" title="全局命令面板 (Ctrl+K)" @click="openCmd">
+          <button type="button" class="cmd-trigger" @click="openCmd">
             <Search :size="13" />
-            <span class="cmd-lbl">快速跳转</span>
-            <kbd class="mono">Ctrl K</kbd>
+            <span class="cmd-lbl">快速检索功能</span>
+            <kbd class="mono">⌘K</kbd>
           </button>
-          <div class="role-switcher" title="答辩演示专用：一键切换审批角色">
-            <RefreshCw :size="13" :class="{ spin: switching }" />
-            <select class="role-select" :value="auth.user?.username" :disabled="switching" @change="handleRoleSwitch">
-              <option v-for="r in rolePresets" :key="r.username" :value="r.username">{{ r.label }}</option>
-            </select>
-          </div>
-          <div class="telemetry-pill" :class="{ online: healthUp }" :title="healthStack">
+          <div class="status-pill" :class="{ online: healthUp }">
             <span class="pulse-led"></span>
-            <Activity :size="13" />
-            <span class="mono tel-full">{{ healthStack }}</span>
-            <span class="mono tel-short">{{ healthUp ? 'JPA 在线' : '离线' }}</span>
+            <span>{{ healthUp ? '服务正常' : '连接中断' }}</span>
           </div>
-          <a class="swagger-link mono" href="http://localhost:8080/swagger-ui.html" target="_blank" rel="noreferrer" title="OpenAPI Swagger 接口文档">
-            API ↗
-          </a>
+          <div class="user-pill">
+            <span class="up-avatar">{{ userInitial }}</span>
+            <span class="up-name">{{ auth.user?.realName }}</span>
+          </div>
         </div>
       </header>
 
       <main class="content">
-        <router-view />
+        <router-view v-slot="{ Component }">
+          <Transition name="apple-page" mode="out-in">
+            <component :is="Component" :key="route.path" />
+          </Transition>
+        </router-view>
       </main>
     </div>
 
-    <!-- Global Command Palette Modal (Linear / Stripe Pattern) -->
-    <div v-if="cmdOpen" class="modal-backdrop" @click.self="cmdOpen = false">
-      <div class="cmd-box">
-        <div class="cmd-head">
-          <Command :size="16" class="cmd-ic" />
-          <input
-            ref="cmdInput"
-            v-model="cmdQuery"
-            type="text"
-            class="cmd-input"
-            placeholder="输入模块名称、章节号或角色快速切换..."
-          />
-          <button type="button" class="btn btn-sm" @click="cmdOpen = false"><X :size="14" /></button>
-        </div>
-        <div class="cmd-body">
-          <div class="cmd-sec-title">功能页面导航</div>
-          <button
-            v-for="item in filteredNavs"
-            :key="item.to"
-            type="button"
-            class="cmd-row"
-            @click="jumpRoute(item.to)"
-          >
-            <component :is="item.icon" :size="15" class="cmd-row-ic" />
-            <span class="cmd-row-title">{{ item.title }}</span>
-            <span class="cmd-row-group">{{ item.group }}</span>
-            <span class="badge badge-info mono">{{ item.code }}</span>
-          </button>
-
-          <div class="cmd-sec-title" style="margin-top: 12px">一键切换审批角色</div>
-          <button
-            v-for="r in filteredRoles"
-            :key="r.username"
-            type="button"
-            class="cmd-row"
-            @click="switchRoleByUsername(r.username)"
-          >
-            <UserCheck :size="15" class="cmd-row-ic" />
-            <span class="cmd-row-title">{{ r.label }}</span>
-            <span class="cmd-row-group mono">{{ r.username }}</span>
-            <span v-if="auth.user?.username === r.username" class="badge badge-ok">当前</span>
-          </button>
+    <!-- Apple-Frosted Quick Navigation Palette -->
+    <Transition name="apple-modal">
+      <div v-if="cmdOpen" class="modal-backdrop" @click.self="cmdOpen = false">
+        <div class="cmd-box">
+          <div class="cmd-head">
+            <Command :size="16" class="cmd-ic" />
+            <input
+              ref="cmdInput"
+              v-model="cmdQuery"
+              type="text"
+              class="cmd-input"
+              placeholder="输入模块名称快速直达..."
+            />
+            <button type="button" class="btn btn-sm" @click="cmdOpen = false"><X :size="14" /></button>
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-sec-title">业务模块导航</div>
+            <button
+              v-for="item in filteredNavs"
+              :key="item.to"
+              type="button"
+              class="cmd-row"
+              @click="jumpRoute(item.to)"
+            >
+              <component :is="item.icon" :size="15" class="cmd-row-ic" />
+              <span class="cmd-row-title">{{ item.title }}</span>
+              <span class="cmd-row-group">{{ item.group }}</span>
+            </button>
+            <div v-if="!filteredNavs.length" class="cmd-empty">未匹配到对应功能模块</div>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
   </div>
 </template>
 
 <style scoped>
 .shell {
   display: grid;
-  grid-template-columns: 256px 1fr;
+  grid-template-columns: 244px 1fr;
   min-height: 100vh;
-  transition: grid-template-columns 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: grid-template-columns 300ms var(--ease-sheet);
 }
 
 .shell.collapsed {
-  grid-template-columns: 70px 1fr;
+  grid-template-columns: 72px 1fr;
 }
 
 .rail {
-  background: linear-gradient(180deg, #0b1220 0%, #0d1628 100%);
+  background: linear-gradient(180deg, #0b1220 0%, #0e1729 100%);
   color: #dce4ee;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #060b14;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
   position: sticky;
   top: 0;
   height: 100vh;
@@ -326,7 +262,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 15px 14px;
+  padding: 16px 14px;
   border-bottom: 1px solid var(--rail-border);
 }
 
@@ -340,8 +276,8 @@ onBeforeUnmount(() => {
 .brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #1668eb, #0b4ab0);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #0a74e6, #0055b3);
   color: #fff;
   font-weight: 700;
   font-size: 11px;
@@ -349,7 +285,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(15, 92, 215, 0.38);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.36);
 }
 
 .brand-copy {
@@ -358,24 +294,21 @@ onBeforeUnmount(() => {
 }
 
 .brand-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #f8fafc;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .brand-sub {
-  font-size: 10px;
+  font-size: 11px;
   color: #7d92ab;
-  letter-spacing: 0.06em;
 }
 
 .collapse-btn {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1px solid var(--rail-border);
   background: rgba(255, 255, 255, 0.03);
   color: #94a3b8;
@@ -383,7 +316,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: all 0.14s ease;
+  transition: all var(--dur-fast) var(--ease-apple);
 }
 
 .collapse-btn:hover {
@@ -401,31 +334,30 @@ onBeforeUnmount(() => {
 }
 
 .nav-group-title {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   color: #64748b;
   padding: 0 10px 6px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 9px 10px;
-  border-radius: 7px;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
   color: #b7c6d8;
   text-decoration: none;
   font-size: 13px;
-  border-left: 2px solid transparent;
-  transition: all 0.14s ease;
+  font-weight: 500;
+  transition: background-color var(--dur-fast) var(--ease-apple),
+    color var(--dur-fast) var(--ease-apple),
+    transform 120ms var(--ease-spring);
 }
 
 .shell.collapsed .nav-item {
   justify-content: center;
   padding: 10px;
-  border-left: none;
 }
 
 .nav-item:hover {
@@ -433,35 +365,24 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
-.nav-item.active {
-  background: linear-gradient(90deg, rgba(15, 92, 215, 0.28) 0%, rgba(15, 92, 215, 0.08) 100%);
-  color: #fff;
-  border-left-color: var(--accent-brass);
-  font-weight: 600;
+.nav-item:active {
+  transform: scale(0.98);
 }
 
-.nav-icon {
-  flex-shrink: 0;
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(0, 102, 204, 0.36) 0%, rgba(0, 102, 204, 0.14) 100%);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 2.5px 0 0 var(--accent-brass);
 }
+
+.nav-icon { flex-shrink: 0; }
 
 .nav-text {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.nav-code {
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #9cb2cb;
-}
-
-.nav-item.active .nav-code {
-  background: rgba(217, 119, 6, 0.24);
-  color: #fcd34d;
 }
 
 .rail-footer {
@@ -480,8 +401,8 @@ onBeforeUnmount(() => {
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #1e3a5f, #0f5cd7);
+  border-radius: 9px;
+  background: linear-gradient(135deg, #1e3a5f, #0066cc);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -490,10 +411,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.user-card {
-  min-width: 0;
-  flex: 1;
-}
+.user-card { min-width: 0; flex: 1; }
 
 .user-name {
   font-size: 13px;
@@ -505,7 +423,7 @@ onBeforeUnmount(() => {
 }
 
 .user-meta {
-  font-size: 10.5px;
+  font-size: 11px;
   color: #8297b0;
   white-space: nowrap;
   overflow: hidden;
@@ -515,7 +433,7 @@ onBeforeUnmount(() => {
 .logout-btn {
   width: 30px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: 7px;
   border: 1px solid var(--rail-border);
   background: transparent;
   color: #9db0c6;
@@ -523,11 +441,11 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: all 0.14s ease;
+  transition: all var(--dur-fast) var(--ease-apple);
 }
 
 .logout-btn:hover {
-  background: rgba(200, 30, 30, 0.24);
+  background: rgba(209, 36, 47, 0.24);
   color: #fecaca;
 }
 
@@ -542,8 +460,9 @@ onBeforeUnmount(() => {
   top: 0;
   z-index: 20;
   height: 58px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
+  background: var(--surface-glass);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border-hairline);
   padding: 0 24px;
   display: flex;
@@ -555,25 +474,14 @@ onBeforeUnmount(() => {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
   min-width: 0;
-}
-
-.module-pill {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: var(--accent-hydraulic-soft);
-  color: var(--accent-hydraulic);
-  white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(15, 92, 215, 0.14);
 }
 
 .page-title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -583,7 +491,7 @@ onBeforeUnmount(() => {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -591,82 +499,54 @@ onBeforeUnmount(() => {
 .cmd-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 31px;
-  padding: 0 10px;
-  border-radius: 6px;
+  gap: 8px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
   border: 1px solid var(--border-strong);
-  background: var(--surface-subtle);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--ink-secondary);
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: all var(--dur-fast) var(--ease-apple);
 }
 
 .cmd-trigger:hover {
-  border-color: var(--accent-hydraulic);
   background: #fff;
+  border-color: var(--accent-hydraulic);
   color: var(--ink-primary);
 }
 
+.cmd-trigger:active {
+  transform: scale(0.97);
+}
+
 .cmd-trigger kbd {
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #fff;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-subtle);
   border: 1px solid var(--border-hairline);
   color: var(--ink-muted);
 }
 
-.role-switcher {
+.status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 31px;
-  padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background: #fff;
-  color: var(--ink-secondary);
-}
-
-.role-select {
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-primary);
-  outline: none;
-  cursor: pointer;
-}
-
-.spin {
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.telemetry-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 29px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
   background: var(--signal-crimson-soft);
   color: var(--signal-crimson);
-  box-shadow: inset 0 0 0 1px rgba(200, 30, 30, 0.14);
 }
 
-.telemetry-pill.online {
+.status-pill.online {
   background: var(--signal-emerald-soft);
   color: var(--signal-emerald);
-  box-shadow: inset 0 0 0 1px rgba(13, 122, 80, 0.14);
 }
 
 .pulse-led {
@@ -676,28 +556,29 @@ onBeforeUnmount(() => {
   background: currentColor;
 }
 
-.tel-short { display: none; }
-
-@media (max-width: 1360px) {
-  .tel-full, .cmd-lbl { display: none; }
-  .tel-short { display: inline; }
-  .topbar { padding: 0 16px; gap: 10px; }
-}
-
-.swagger-link {
-  font-size: 12px;
-  color: var(--accent-hydraulic);
-  text-decoration: none;
-  padding: 4px 10px;
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-  background: #fff;
-  transition: all 0.14s ease;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
 }
 
-.swagger-link:hover {
-  background: var(--accent-hydraulic-soft);
-  border-color: #93c5fd;
+.up-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-hydraulic);
+  color: #fff;
+  font-size: 11px;
+  display: grid;
+  place-items: center;
 }
 
 .content {
@@ -709,48 +590,46 @@ onBeforeUnmount(() => {
 /* Command Palette */
 .cmd-box {
   width: 100%;
-  max-width: 560px;
-  background: #fff;
-  border-radius: 12px;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-radius: 16px;
   box-shadow: var(--shadow-modal);
   overflow: hidden;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .cmd-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 13px 16px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.cmd-ic {
-  color: var(--accent-hydraulic);
-  flex-shrink: 0;
-}
+.cmd-ic { color: var(--accent-hydraulic); flex-shrink: 0; }
 
 .cmd-input {
   flex: 1;
   border: none;
   outline: none;
+  background: transparent;
   font-size: 14px;
   font-family: inherit;
   color: var(--ink-primary);
 }
 
 .cmd-body {
-  max-height: 400px;
+  max-height: 380px;
   overflow-y: auto;
   padding: 10px 12px 14px;
 }
 
 .cmd-sec-title {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-muted);
-  padding: 4px 8px;
-  letter-spacing: 0.03em;
+  padding: 4px 10px;
 }
 
 .cmd-row {
@@ -758,34 +637,25 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   border: none;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
-  transition: background-color 0.12s ease;
+  transition: background-color 140ms var(--ease-apple), transform 120ms var(--ease-spring);
 }
 
-.cmd-row:hover {
-  background: var(--accent-hydraulic-soft);
-}
+.cmd-row:hover { background: var(--accent-hydraulic-soft); }
+.cmd-row:active { transform: scale(0.99); }
+.cmd-row-ic { color: var(--ink-secondary); flex-shrink: 0; }
+.cmd-row-title { font-size: 13px; font-weight: 600; color: var(--ink-primary); }
+.cmd-row-group { margin-left: auto; font-size: 11.5px; color: var(--ink-muted); }
+.cmd-empty { padding: 24px; text-align: center; font-size: 13px; color: var(--ink-muted); }
 
-.cmd-row-ic {
-  color: var(--ink-secondary);
-  flex-shrink: 0;
-}
-
-.cmd-row-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.cmd-row-group {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--ink-muted);
+@media (max-width: 1120px) {
+  .cmd-lbl { display: none; }
+  .topbar { padding: 0 16px; }
 }
 </style>
