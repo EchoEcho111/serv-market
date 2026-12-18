@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { fetchHealth } from '@/api/servMarket'
@@ -18,6 +18,7 @@ import {
   LayoutGrid,
   LogOut,
   Megaphone,
+  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
@@ -36,9 +37,11 @@ const router = useRouter()
 const auth = useAuthStore()
 const healthUp = ref(true)
 const collapsed = ref(localStorage.getItem('cqpb_rail_collapsed') === '1')
+const mobileNavOpen = ref(false)
 
 const cmdOpen = ref(false)
 const cmdQuery = ref('')
+const cmdActiveIdx = ref(0)
 const cmdInput = ref<HTMLInputElement | null>(null)
 
 const navGroups = [
@@ -104,6 +107,17 @@ const filteredNavs = computed(() => {
   )
 })
 
+watch(cmdQuery, () => {
+  cmdActiveIdx.value = 0
+})
+
+watch(
+  () => route.path,
+  () => {
+    mobileNavOpen.value = false
+  }
+)
+
 function toggleRail() {
   collapsed.value = !collapsed.value
   localStorage.setItem('cqpb_rail_collapsed', collapsed.value ? '1' : '0')
@@ -111,13 +125,30 @@ function toggleRail() {
 
 function openCmd() {
   cmdQuery.value = ''
+  cmdActiveIdx.value = 0
   cmdOpen.value = true
   nextTick(() => cmdInput.value?.focus())
 }
 
 function jumpRoute(to: string) {
   cmdOpen.value = false
+  mobileNavOpen.value = false
   router.push(to)
+}
+
+function onCmdKeydown(e: KeyboardEvent) {
+  if (!filteredNavs.value.length) return
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    cmdActiveIdx.value = (cmdActiveIdx.value + 1) % filteredNavs.value.length
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    cmdActiveIdx.value = (cmdActiveIdx.value - 1 + filteredNavs.value.length) % filteredNavs.value.length
+  } else if (e.key === 'Enter') {
+    e.preventDefault()
+    const target = filteredNavs.value[cmdActiveIdx.value]
+    if (target) jumpRoute(target.to)
+  }
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -128,12 +159,14 @@ function onKeydown(e: KeyboardEvent) {
     } else {
       openCmd()
     }
-  } else if (e.key === 'Escape' && cmdOpen.value) {
-    cmdOpen.value = false
+  } else if (e.key === 'Escape') {
+    if (cmdOpen.value) cmdOpen.value = false
+    if (mobileNavOpen.value) mobileNavOpen.value = false
   }
 }
 
 function handleLogout() {
+  mobileNavOpen.value = false
   auth.logout()
   router.push('/login')
 }
@@ -155,8 +188,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="shell" :class="{ collapsed }">
-    <!-- Light Porcelain macOS Navigation Sidebar -->
-    <aside class="rail">
+    <a href="#main-content" class="skip-link">跳转到主内容</a>
+
+    <!-- Desktop Porcelain Navigation Sidebar -->
+    <aside class="rail" aria-label="桌面端侧边导航">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">CQ</div>
         <div v-show="!collapsed" class="brand-text">
@@ -170,12 +205,12 @@ onBeforeUnmount(() => {
           :aria-label="collapsed ? '展开侧边栏' : '收起侧边栏'"
           @click="toggleRail"
         >
-          <PanelLeftOpen v-if="collapsed" :size="15" />
-          <PanelLeftClose v-else :size="15" />
+          <PanelLeftOpen v-if="collapsed" :size="15" aria-hidden="true" />
+          <PanelLeftClose v-else :size="15" aria-hidden="true" />
         </button>
       </div>
 
-      <nav class="nav" aria-label="主导航">
+      <nav class="nav" aria-label="主业务导航">
         <div v-for="group in navGroups" :key="group.label" class="nav-group">
           <div v-show="!collapsed" class="nav-group-title">{{ group.label }}</div>
           <router-link
@@ -185,8 +220,9 @@ onBeforeUnmount(() => {
             class="nav-item"
             :class="{ active: route.path === item.to }"
             :title="collapsed ? item.title : undefined"
+            :aria-current="route.path === item.to ? 'page' : undefined"
           >
-            <component :is="item.icon" :size="16" class="nav-ic" />
+            <component :is="item.icon" :size="16" class="nav-ic" aria-hidden="true" />
             <span v-show="!collapsed" class="nav-label">{{ item.title }}</span>
           </router-link>
         </div>
@@ -194,7 +230,7 @@ onBeforeUnmount(() => {
 
       <div class="rail-footer">
         <div class="user-card">
-          <div class="avatar">{{ userInitial }}</div>
+          <div class="avatar" aria-hidden="true">{{ userInitial }}</div>
           <div v-show="!collapsed" class="user-info">
             <div class="user-name">{{ auth.user?.realName }}</div>
             <div class="user-meta">{{ auth.user?.deptName }}</div>
@@ -206,40 +242,119 @@ onBeforeUnmount(() => {
             aria-label="退出登录"
             @click="handleLogout"
           >
-            <LogOut :size="15" />
+            <LogOut :size="15" aria-hidden="true" />
           </button>
         </div>
       </div>
     </aside>
 
+    <!-- Mobile & Tablet Slide-Over Navigation Drawer (Symmetric Left Sheet) -->
+    <Transition name="mobile-drawer">
+      <div
+        v-if="mobileNavOpen"
+        class="mobile-drawer-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-label="移动端主导航"
+        @click.self="mobileNavOpen = false"
+      >
+        <div class="mobile-drawer-panel">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">CQ</div>
+            <div class="brand-text">
+              <div class="brand-title">重庆水泵厂</div>
+              <div class="brand-sub">营销及服务一体化</div>
+            </div>
+            <button
+              type="button"
+              class="collapse-btn"
+              aria-label="关闭导航菜单"
+              @click="mobileNavOpen = false"
+            >
+              <X :size="16" aria-hidden="true" />
+            </button>
+          </div>
+
+          <nav class="nav" aria-label="移动端业务导航">
+            <div v-for="group in navGroups" :key="group.label" class="nav-group">
+              <div class="nav-group-title">{{ group.label }}</div>
+              <router-link
+                v-for="item in group.items"
+                :key="item.to"
+                :to="item.to"
+                class="nav-item mobile-nav-item"
+                :class="{ active: route.path === item.to }"
+                :aria-current="route.path === item.to ? 'page' : undefined"
+              >
+                <component :is="item.icon" :size="17" class="nav-ic" aria-hidden="true" />
+                <span class="nav-label">{{ item.title }}</span>
+              </router-link>
+            </div>
+          </nav>
+
+          <div class="rail-footer">
+            <div class="user-card">
+              <div class="avatar" aria-hidden="true">{{ userInitial }}</div>
+              <div class="user-info">
+                <div class="user-name">{{ auth.user?.realName }}</div>
+                <div class="user-meta">{{ auth.user?.deptName }}</div>
+              </div>
+              <button
+                type="button"
+                class="logout-btn"
+                aria-label="退出登录"
+                @click="handleLogout"
+              >
+                <LogOut :size="16" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
     <!-- Main Workspace Viewport -->
     <div class="main">
       <header class="topbar">
         <div class="topbar-left">
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            aria-label="打开导航菜单"
+            :aria-expanded="mobileNavOpen"
+            @click="mobileNavOpen = true"
+          >
+            <Menu :size="18" aria-hidden="true" />
+          </button>
           <span class="crumb-parent">{{ currentSectionLabel }}</span>
           <span class="crumb-sep" aria-hidden="true">/</span>
           <h1 class="page-title">{{ route.meta.title || '工作台' }}</h1>
         </div>
 
         <div class="topbar-right">
-          <button type="button" class="cmd-trigger" @click="openCmd">
-            <Search :size="14" />
+          <button
+            type="button"
+            class="cmd-trigger"
+            aria-label="检索功能模块"
+            @click="openCmd"
+          >
+            <Search :size="14" aria-hidden="true" />
             <span class="cmd-lbl">检索功能模块</span>
-            <kbd class="mono">⌘K</kbd>
+            <kbd class="mono">⌘&nbsp;K</kbd>
           </button>
-          <div class="status-text" :class="{ offline: !healthUp }">
-            <CheckCircle2 v-if="healthUp" :size="14" />
-            <WifiOff v-else :size="14" />
+          <div class="status-text" :class="{ offline: !healthUp }" aria-live="polite">
+            <CheckCircle2 v-if="healthUp" :size="14" aria-hidden="true" />
+            <WifiOff v-else :size="14" aria-hidden="true" />
             <span>{{ healthUp ? '服务在线' : '连接中断' }}</span>
           </div>
           <div class="user-pill">
-            <span class="up-avatar">{{ userInitial }}</span>
+            <span class="up-avatar" aria-hidden="true">{{ userInitial }}</span>
             <span class="up-name">{{ auth.user?.realName }}</span>
           </div>
         </div>
       </header>
 
-      <main class="content">
+      <main id="main-content" class="content">
         <div class="content-inner">
           <router-view v-slot="{ Component }">
             <Transition name="apple-page" mode="out-in">
@@ -250,41 +365,51 @@ onBeforeUnmount(() => {
       </main>
     </div>
 
-    <!-- Frosted Quick Navigation Palette -->
-    <Transition name="apple-modal">
-      <div v-if="cmdOpen" class="modal-backdrop" @click.self="cmdOpen = false">
-        <div class="cmd-box" role="dialog" aria-label="快捷模块导航">
-          <div class="cmd-head">
-            <Command :size="16" class="cmd-ic" />
-            <input
-              ref="cmdInput"
-              v-model="cmdQuery"
-              type="text"
-              class="cmd-input"
-              placeholder="输入模块名称快速直达..."
-            />
-            <button type="button" class="btn btn-sm" aria-label="关闭" @click="cmdOpen = false">
-              <X :size="14" />
-            </button>
-          </div>
-          <div class="cmd-body">
-            <div class="cmd-sec-title">业务模块导航</div>
-            <button
-              v-for="item in filteredNavs"
-              :key="item.to"
-              type="button"
-              class="cmd-row"
-              @click="jumpRoute(item.to)"
-            >
-              <component :is="item.icon" :size="15" class="cmd-row-ic" />
-              <span class="cmd-row-title">{{ item.title }}</span>
-              <span class="cmd-row-group">{{ item.group }}</span>
-            </button>
-            <div v-if="!filteredNavs.length" class="cmd-empty">未匹配到对应功能模块</div>
-          </div>
+    <!-- Instant Keyboard-First Command Palette (Emil Kowalski: 0ms lag for power shortcuts) -->
+    <div
+      v-if="cmdOpen"
+      class="cmd-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="快捷模块导航"
+      @click.self="cmdOpen = false"
+    >
+      <div class="cmd-box">
+        <div class="cmd-head">
+          <Command :size="16" class="cmd-ic" aria-hidden="true" />
+          <input
+            ref="cmdInput"
+            v-model="cmdQuery"
+            type="text"
+            class="cmd-input"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="输入模块名称快速直达…"
+            @keydown="onCmdKeydown"
+          />
+          <button type="button" class="btn btn-sm" aria-label="关闭快捷检索" @click="cmdOpen = false">
+            <X :size="14" aria-hidden="true" />
+          </button>
+        </div>
+        <div class="cmd-body">
+          <div class="cmd-sec-title">业务模块导航（↑ ↓ 切换，Enter 直达）</div>
+          <button
+            v-for="(item, idx) in filteredNavs"
+            :key="item.to"
+            type="button"
+            class="cmd-row"
+            :class="{ selected: idx === cmdActiveIdx }"
+            @mouseenter="cmdActiveIdx = idx"
+            @click="jumpRoute(item.to)"
+          >
+            <component :is="item.icon" :size="15" class="cmd-row-ic" aria-hidden="true" />
+            <span class="cmd-row-title">{{ item.title }}</span>
+            <span class="cmd-row-group">{{ item.group }}</span>
+          </button>
+          <div v-if="!filteredNavs.length" class="cmd-empty">未匹配到对应功能模块</div>
         </div>
       </div>
-    </Transition>
+    </div>
   </div>
 </template>
 
@@ -301,7 +426,7 @@ onBeforeUnmount(() => {
   grid-template-columns: 72px minmax(0, 1fr);
 }
 
-/* Porcelain Architectural Sidebar */
+/* Desktop Porcelain Sidebar */
 .rail {
   background: var(--surface-rail);
   color: var(--ink-primary);
@@ -323,7 +448,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.shell.collapsed .brand {
+.shell.collapsed .rail .brand {
   justify-content: center;
   padding: var(--space-3) var(--space-2);
 }
@@ -343,7 +468,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.shell.collapsed .brand-mark {
+.shell.collapsed .rail .brand-mark {
   display: none;
 }
 
@@ -367,8 +492,8 @@ onBeforeUnmount(() => {
 }
 
 .collapse-btn {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -379,7 +504,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   transition: background-color var(--dur-fast) var(--ease-apple),
     color var(--dur-fast) var(--ease-apple),
-    transform var(--dur-fast) var(--ease-apple);
+    transform var(--dur-press) var(--ease-apple);
 }
 
 .collapse-btn:hover {
@@ -422,10 +547,15 @@ onBeforeUnmount(() => {
   margin-bottom: 2px;
   transition: background-color var(--dur-fast) var(--ease-apple),
     color var(--dur-fast) var(--ease-apple),
-    transform var(--dur-fast) var(--ease-apple);
+    transform var(--dur-press) var(--ease-apple);
 }
 
-.shell.collapsed .nav-item {
+.mobile-nav-item {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.shell.collapsed .rail .nav-item {
   justify-content: center;
   padding: var(--space-2);
 }
@@ -479,7 +609,7 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
 }
 
-.shell.collapsed .user-card {
+.shell.collapsed .rail .user-card {
   flex-direction: column;
   gap: var(--space-2);
 }
@@ -520,8 +650,8 @@ onBeforeUnmount(() => {
 }
 
 .logout-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -532,7 +662,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   transition: background-color var(--dur-fast) var(--ease-apple),
     color var(--dur-fast) var(--ease-apple),
-    transform var(--dur-fast) var(--ease-apple);
+    transform var(--dur-press) var(--ease-apple);
 }
 
 .logout-btn:hover {
@@ -542,6 +672,27 @@ onBeforeUnmount(() => {
 
 .logout-btn:active {
   transform: scale(0.94);
+}
+
+/* Mobile Slide-Over Drawer */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--surface-backdrop);
+  backdrop-filter: saturate(150%) blur(6px);
+  -webkit-backdrop-filter: saturate(150%) blur(6px);
+  display: flex;
+}
+
+.mobile-drawer-panel {
+  width: min(296px, 84vw);
+  height: 100vh;
+  background: var(--surface-rail);
+  box-shadow: var(--shadow-drawer-left);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Main Scrollable Canvas + Topbar */
@@ -578,6 +729,30 @@ onBeforeUnmount(() => {
   flex: 1;
 }
 
+.mobile-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-apple),
+    transform var(--dur-press) var(--ease-apple);
+}
+
+.mobile-menu-btn:hover {
+  background: var(--surface-subtle);
+}
+
+.mobile-menu-btn:active {
+  transform: scale(0.94);
+}
+
 .crumb-parent {
   font-size: 13px;
   color: var(--ink-muted);
@@ -607,7 +782,7 @@ onBeforeUnmount(() => {
 }
 
 .cmd-trigger {
-  height: 32px;
+  height: 34px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
@@ -620,8 +795,7 @@ onBeforeUnmount(() => {
   font-size: 12px;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-apple),
-    color var(--dur-fast) var(--ease-apple),
-    background-color var(--dur-fast) var(--ease-apple);
+    color var(--dur-fast) var(--ease-apple);
 }
 
 .cmd-trigger:hover {
@@ -653,7 +827,7 @@ onBeforeUnmount(() => {
 }
 
 .user-pill {
-  height: 32px;
+  height: 34px;
   padding: 0 var(--space-3) 0 var(--space-1);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-hairline);
@@ -692,9 +866,22 @@ onBeforeUnmount(() => {
   margin: 0 auto;
 }
 
-/* Command Palette */
+/* Instant Command Palette (Zero sluggish animation for frequent keyboard trigger) */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: var(--surface-backdrop);
+  backdrop-filter: saturate(150%) blur(6px);
+  -webkit-backdrop-filter: saturate(150%) blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 112px) var(--space-4) var(--space-4);
+}
+
 .cmd-box {
-  width: min(540px, 92vw);
+  width: min(540px, 94vw);
   background: var(--surface-elevated);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sheet);
@@ -717,7 +904,6 @@ onBeforeUnmount(() => {
 .cmd-input {
   flex: 1;
   border: none;
-  outline: none;
   font-size: 14px;
   font-family: var(--font-sans);
   color: var(--ink-primary);
@@ -754,9 +940,9 @@ onBeforeUnmount(() => {
   text-align: left;
   font-family: var(--font-sans);
   color: var(--ink-primary);
-  transition: background-color var(--dur-fast) var(--ease-apple);
 }
 
+.cmd-row.selected,
 .cmd-row:hover {
   background: var(--accent-hydraulic-soft);
 }
@@ -784,22 +970,25 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .cmd-lbl,
   .status-text {
     display: none;
   }
 }
 
-@media (max-width: 900px) {
-  .shell {
-    grid-template-columns: 72px minmax(0, 1fr);
+/* Tablet & Mobile Responsive App Shell (Full-width canvas + slide-over drawer) */
+@media (max-width: 960px) {
+  .shell,
+  .shell.collapsed {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .brand-text,
-  .nav-group-title,
-  .nav-label,
-  .user-info,
-  .brand-mark,
+  .rail {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: grid;
+  }
   .crumb-parent,
   .crumb-sep {
     display: none;
@@ -809,6 +998,16 @@ onBeforeUnmount(() => {
   }
   .content {
     padding: var(--space-4);
+  }
+}
+
+@media (max-width: 520px) {
+  .cmd-trigger kbd,
+  .up-name {
+    display: none;
+  }
+  .user-pill {
+    padding: 0 4px;
   }
 }
 </style>

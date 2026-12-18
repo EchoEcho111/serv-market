@@ -328,7 +328,7 @@ onMounted(loadList)
 .stat-tile { padding: 12px 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: all 0.15s ease; }
 .stat-tile:hover { border-color: var(--accent-hydraulic); transform: translateY(-1px); }
 .stat-tile.active { border-color: var(--accent-hydraulic); background: var(--accent-hydraulic-soft); }
-.stat-tile.warn-tile { border-left: 3px solid var(--accent-brass); }
+.stat-tile.warn-tile { border-color: var(--accent-brass-border); background: var(--accent-brass-soft); }
 .s-label { font-size: 12px; color: var(--ink-secondary); display: inline-flex; align-items: center; gap: 4px; }
 .s-val { font-size: 20px; font-weight: 800; color: var(--ink-primary); }
 .ok-c { color: var(--signal-emerald); }

@@ -1,5 +1,5 @@
 /* Hallmark · v2.0.0 · genre: modern-minimal · theme: cobalt (adapted) · redesign: restyle · scope: app · built: serv-market */
-/* Hallmark · critique: replaced generic dark hero slab, card-in-card grids, hardcoded hex literals, transition:all, and low-contrast th with OKLCH Cobalt tokens, macOS light frosted rail, 4px rhythm, and Apple exponential ease-out */
+/* UI UX Pro Max + Frontend Design + Impeccable + Emil Kowalski + Vercel Web Guidelines */
 
 :root {
   /* Architectural Surface Ladder (OKLCH, cool hue 250) */
@@ -8,9 +8,9 @@
   --surface-subtle: oklch(95.8% 0.007 250);
   --surface-hover: oklch(94.2% 0.009 250);
   --surface-rail: oklch(96.6% 0.006 250);
-  --surface-topbar: oklch(98.8% 0.003 250 / 0.82);
+  --surface-topbar: oklch(98.8% 0.003 250 / 0.86);
   --surface-modal-head: oklch(100% 0 0 / 0.96);
-  --surface-backdrop: oklch(18% 0.02 258 / 0.34);
+  --surface-backdrop: oklch(18% 0.02 258 / 0.36);
 
   /* Dark Engineering Graphite (Login Blueprint & Accent Surfaces) */
   --surface-graphite: oklch(18.5% 0.024 258);
@@ -18,18 +18,18 @@
   --surface-graphite-3: oklch(27.5% 0.024 258);
   --ink-graphite: oklch(95% 0.006 250);
   --ink-graphite-2: oklch(78% 0.014 252);
-  --ink-graphite-muted: oklch(62% 0.018 254);
+  --ink-graphite-muted: oklch(64% 0.018 254);
   --border-graphite: oklch(100% 0 0 / 0.1);
 
-  /* Ink Hierarchy (WCAG AAA / AA >= 5.5:1) */
+  /* Ink Hierarchy (WCAG AA/AAA >= 5.5:1) */
   --ink-primary: oklch(19% 0.024 260);
   --ink-secondary: oklch(37% 0.02 258);
-  --ink-muted: oklch(44% 0.018 256);
+  --ink-muted: oklch(45% 0.018 256);
   --ink-inverse: oklch(99% 0.003 250);
 
   /* Hairline Rules */
   --border-hairline: oklch(90.5% 0.008 252);
-  --border-subtle: oklch(92.5% 0.007 252);
+  --border-subtle: oklch(93% 0.006 252);
   --border-strong: oklch(82% 0.012 252);
 
   /* Disciplined Hydraulic Cobalt Signal (< 5% screen area) */
@@ -40,17 +40,18 @@
   --accent-hydraulic-ring: oklch(49% 0.185 258 / 0.22);
 
   /* Semantic Enterprise Signals */
-  --accent-brass: oklch(54% 0.155 62);
+  --accent-brass: oklch(52% 0.15 62);
   --accent-brass-soft: oklch(95.5% 0.032 76);
-  --signal-emerald: oklch(48% 0.145 152);
-  --signal-emerald-hover: oklch(42% 0.145 152);
+  --accent-brass-border: oklch(86% 0.075 72);
+  --signal-emerald: oklch(46% 0.145 152);
+  --signal-emerald-hover: oklch(40% 0.145 152);
   --signal-emerald-soft: oklch(95.5% 0.03 152);
-  --signal-crimson: oklch(51% 0.195 24);
-  --signal-crimson-hover: oklch(44% 0.195 24);
-  --signal-crimson-soft: oklch(96% 0.025 22);
-  --signal-crimson-border: oklch(86% 0.06 22);
+  --signal-crimson: oklch(50% 0.195 24);
+  --signal-crimson-hover: oklch(43% 0.195 24);
+  --signal-crimson-soft: oklch(96.5% 0.022 22);
+  --signal-crimson-border: oklch(87% 0.055 22);
 
-  /* Legacy Aliases (full backward compatibility across all 16 views) */
+  /* Legacy Aliases (full compatibility across all 16 business views) */
   --bg-canvas: var(--surface-canvas);
   --bg-surface: var(--surface-elevated);
   --bg-subtle: var(--surface-subtle);
@@ -84,23 +85,25 @@
 
   /* Geometry */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
-  /* Restraint Elevation (either crisp border OR sheet shadow, never both) */
+  /* Restraint Elevation (Impeccable: declare border OR shadow, never conflicting) */
   --shadow-card: 0 1px 2px oklch(19% 0.024 260 / 0.04);
-  --shadow-hover: 0 8px 24px -8px oklch(19% 0.024 260 / 0.11);
+  --shadow-hover: 0 8px 24px -8px oklch(19% 0.024 260 / 0.1);
   --shadow-sheet: 0 24px 56px -12px oklch(19% 0.024 260 / 0.24), 0 4px 12px -2px oklch(19% 0.024 260 / 0.08);
   --shadow-drawer: -16px 0 48px oklch(19% 0.024 260 / 0.16);
+  --shadow-drawer-left: 16px 0 48px oklch(19% 0.024 260 / 0.18);
   --shadow-toast: 0 12px 32px -6px oklch(19% 0.024 260 / 0.24);
 
-  /* Apple Exponential Ease-Out Motion (Zero Bounce) */
-  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Emil Kowalski & Apple Exponential Ease-Out Curves (Zero Bounce) */
+  --ease-apple: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 100ms;
   --dur-fast: 150ms;
-  --dur-med: 240ms;
-  --dur-slow: 320ms;
+  --dur-med: 220ms;
+  --dur-slow: 300ms;
 }
 
 *,
@@ -119,9 +122,21 @@ body {
   line-height: 1.55;
   color: var(--ink-primary);
   background: var(--surface-canvas);
+  caret-color: var(--accent-hydraulic);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Impeccable Browser Surfaces: themed selection & subtle scrollbars */
+::selection {
+  background: var(--accent-hydraulic-mid);
+  color: var(--ink-primary);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 h1,
@@ -133,6 +148,7 @@ h4 {
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
+  scroll-margin-top: 76px;
 }
 
 .mono {
@@ -145,7 +161,26 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Global Instant Focus Ring (Accessibility Floor) */
+/* Skip Link (Vercel Accessibility Guidelines) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 3000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent-hydraulic);
+  color: var(--ink-inverse);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+}
+
+/* Global Instant Focus Ring */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent-hydraulic);
   outline-offset: 2px;
@@ -156,12 +191,11 @@ h4 {
   background: var(--surface-elevated);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
   transition: border-color var(--dur-fast) var(--ease-apple),
-    box-shadow var(--dur-med) var(--ease-apple);
+    background-color var(--dur-fast) var(--ease-apple);
 }
 
-/* Badges (Refined, Quiet, High-Contrast) */
+/* Badges (Quiet, High-Contrast) */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -195,7 +229,7 @@ h4 {
   color: var(--ink-secondary);
 }
 
-/* Tactile Apple-Calibrated Buttons */
+/* Tactile Emil-Calibrated Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -213,11 +247,10 @@ h4 {
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
-  transition: transform var(--dur-fast) var(--ease-apple),
+  transition: transform var(--dur-press) var(--ease-apple),
     background-color var(--dur-fast) var(--ease-apple),
     border-color var(--dur-fast) var(--ease-apple),
-    color var(--dur-fast) var(--ease-apple),
-    box-shadow var(--dur-fast) var(--ease-apple);
+    color var(--dur-fast) var(--ease-apple);
 }
 
 .btn:hover:not(:disabled) {
@@ -226,7 +259,7 @@ h4 {
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -234,7 +267,6 @@ h4 {
   color: var(--ink-muted);
   border-color: var(--border-hairline);
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .btn-sm {
@@ -283,7 +315,6 @@ h4 {
   background: transparent;
   border-color: transparent;
   color: var(--accent-hydraulic);
-  box-shadow: none;
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -303,9 +334,7 @@ h4 {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 13px;
-  outline: none;
   transition: border-color var(--dur-fast) var(--ease-apple),
-    box-shadow var(--dur-fast) var(--ease-apple),
     background-color var(--dur-fast) var(--ease-apple);
 }
 
@@ -335,6 +364,12 @@ h4 {
 }
 
 /* High-Contrast Enterprise Data Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -357,6 +392,7 @@ h4 {
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
   color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table tbody tr {
@@ -367,38 +403,34 @@ h4 {
   background: var(--surface-subtle);
 }
 
-/* Apple Silky Route & Sheet Transitions */
+/* Apple & Emil Silky Route & Sheet Transitions */
 .apple-page-enter-active {
   transition: opacity var(--dur-med) var(--ease-apple),
     transform var(--dur-med) var(--ease-apple);
 }
 
 .apple-page-leave-active {
-  transition: opacity 140ms var(--ease-apple),
-    transform 140ms var(--ease-apple);
+  transition: opacity 120ms var(--ease-apple);
 }
 
 .apple-page-enter-from {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
 }
 
 .apple-page-leave-to {
   opacity: 0;
-  transform: translateY(-4px);
 }
 
 .apple-modal-enter-active,
 .apple-modal-leave-active {
-  transition: opacity var(--dur-med) var(--ease-apple);
+  transition: opacity var(--dur-fast) var(--ease-apple);
 }
 
 .apple-modal-enter-active .modal-box,
-.apple-modal-enter-active .cmd-box,
-.apple-modal-leave-active .modal-box,
-.apple-modal-leave-active .cmd-box {
+.apple-modal-leave-active .modal-box {
   transition: transform var(--dur-med) var(--ease-sheet),
-    opacity var(--dur-med) var(--ease-apple);
+    opacity var(--dur-fast) var(--ease-apple);
 }
 
 .apple-modal-enter-from,
@@ -406,25 +438,44 @@ h4 {
   opacity: 0;
 }
 
-.apple-modal-enter-from .modal-box,
-.apple-modal-enter-from .cmd-box {
+.apple-modal-enter-from .modal-box {
   opacity: 0;
-  transform: translateY(12px) scale(0.985);
+  transform: translateY(10px) scale(0.985);
 }
 
-.apple-modal-leave-to .modal-box,
-.apple-modal-leave-to .cmd-box {
+.apple-modal-leave-to .modal-box {
   opacity: 0;
   transform: translateY(6px) scale(0.99);
 }
 
+/* Mobile Slide-Over Navigation Drawer (Symmetric Left-to-Left Path) */
+.mobile-drawer-enter-active,
+.mobile-drawer-leave-active {
+  transition: opacity var(--dur-med) var(--ease-apple);
+}
+
+.mobile-drawer-enter-active .mobile-drawer-panel,
+.mobile-drawer-leave-active .mobile-drawer-panel {
+  transition: transform var(--dur-slow) var(--ease-sheet);
+}
+
+.mobile-drawer-enter-from,
+.mobile-drawer-leave-to {
+  opacity: 0;
+}
+
+.mobile-drawer-enter-from .mobile-drawer-panel,
+.mobile-drawer-leave-to .mobile-drawer-panel {
+  transform: translateX(-100%);
+}
+
 @keyframes modalRise {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes drawerSlide {
-  from { opacity: 0.7; transform: translateX(28px); }
+  from { opacity: 0.75; transform: translateX(24px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
@@ -433,19 +484,19 @@ h4 {
   to { opacity: 1; }
 }
 
-/* Frosted Glass Modals & Drawers (Elevation by shadow only, zero border clutter) */
+/* Frosted Glass Modals & Drawers */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: var(--surface-backdrop);
-  backdrop-filter: saturate(160%) blur(10px);
-  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  backdrop-filter: saturate(160%) blur(8px);
+  -webkit-backdrop-filter: saturate(160%) blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: var(--space-5);
-  animation: backdropFade 180ms var(--ease-apple);
+  animation: backdropFade 160ms var(--ease-apple);
 }
 
 .modal-box {
@@ -457,7 +508,7 @@ h4 {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: modalRise 240ms var(--ease-sheet);
+  animation: modalRise 220ms var(--ease-sheet);
 }
 
 .modal-head {
@@ -502,7 +553,7 @@ h4 {
   display: flex;
   justify-content: flex-end;
   z-index: 1000;
-  animation: backdropFade 180ms var(--ease-apple);
+  animation: backdropFade 160ms var(--ease-apple);
 }
 
 .drawer-box {
@@ -512,7 +563,7 @@ h4 {
   box-shadow: var(--shadow-drawer);
   display: flex;
   flex-direction: column;
-  animation: drawerSlide 280ms var(--ease-sheet);
+  animation: drawerSlide 260ms var(--ease-sheet);
 }
 
 .toast-bar {
@@ -525,7 +576,7 @@ h4 {
   font-size: 13px;
   font-weight: 500;
   box-shadow: var(--shadow-toast);
-  animation: modalRise 220ms var(--ease-apple);
+  animation: modalRise 200ms var(--ease-apple);
 }
 
 .toast-ok {
@@ -536,6 +587,97 @@ h4 {
 .toast-err {
   background: var(--signal-crimson);
   color: var(--ink-inverse);
+}
+
+/* Global Tablet & Mobile Adaptive Floor (UI UX Pro Max 375px / 768px / 1024px) */
+@media (max-width: 960px) {
+  .kpi-strip,
+  .stat-strip,
+  .kpi-8,
+  .kpi-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .fifo-layout,
+  .scada-grid,
+  .split-2,
+  .charts-2,
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .grid-4,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-strip,
+  .stat-strip,
+  .kpi-8,
+  .kpi-4,
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-box {
+    max-width: 100vw !important;
+    max-height: 92vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .drawer-box {
+    width: 100vw;
+  }
+
+  .modal-head,
+  .modal-body,
+  .modal-foot {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .btn {
+    min-height: 38px;
+  }
+
+  .input,
+  .select {
+    min-height: 38px;
+  }
+
+  .toast-bar {
+    left: var(--space-4);
+    right: var(--space-4);
+    top: var(--space-4);
+  }
+
+  .tab-btns,
+  .tab-bar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+
+  .tab-btns::-webkit-scrollbar,
+  .tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

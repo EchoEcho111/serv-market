@@ -606,7 +606,7 @@ onMounted(loadAll)
 .ar-page { display: flex; flex-direction: column; gap: 16px; }
 .kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
 .kpi { padding: 15px 16px; display: flex; flex-direction: column; gap: 4px; }
-.danger-kpi { border-left: 3px solid var(--signal-crimson); }
+.danger-kpi { border-color: var(--signal-crimson-border); background: var(--signal-crimson-soft); }
 .k-lbl { font-size: 12px; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 4px; }
 .k-val { font-size: 20px; font-weight: 800; color: var(--ink-primary); }
 .k-sub { font-size: 11px; color: var(--ink-secondary); }

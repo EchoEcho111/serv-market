@@ -122,6 +122,14 @@ async function handleLogin() {
     <!-- Right Minimal Apple Login Sheet -->
     <section class="form-panel">
       <div class="form-card">
+        <div class="mobile-brand" aria-hidden="true">
+          <div class="brand-mark">CQ</div>
+          <div>
+            <div class="mb-title">重庆水泵厂有限责任公司</div>
+            <div class="mb-sub">营销及服务一体化管理系统</div>
+          </div>
+        </div>
+
         <div class="form-head">
           <h2>账号登录</h2>
           <p>请使用您的企业工号或系统账号登录工作台</p>
@@ -131,13 +139,15 @@ async function handleLogin() {
           <div class="field">
             <label for="login-username">账号</label>
             <div class="input-wrap">
-              <User :size="16" class="field-ic" />
+              <User :size="16" class="field-ic" aria-hidden="true" />
               <input
                 id="login-username"
                 v-model="username"
+                name="username"
                 class="input full-inp"
-                placeholder="请输入登录账号"
+                placeholder="请输入登录账号…"
                 autocomplete="username"
+                spellcheck="false"
                 required
               />
             </div>
@@ -146,13 +156,14 @@ async function handleLogin() {
           <div class="field">
             <label for="login-password">密码</label>
             <div class="input-wrap">
-              <Lock :size="16" class="field-ic" />
+              <Lock :size="16" class="field-ic" aria-hidden="true" />
               <input
                 id="login-password"
                 v-model="password"
+                name="password"
                 :type="showPassword ? 'text' : 'password'"
                 class="input full-inp has-suffix"
-                placeholder="请输入登录密码"
+                placeholder="请输入登录密码…"
                 autocomplete="current-password"
                 required
               />
@@ -162,8 +173,8 @@ async function handleLogin() {
                 :aria-label="showPassword ? '隐藏密码' : '显示密码'"
                 @click="showPassword = !showPassword"
               >
-                <EyeOff v-if="showPassword" :size="16" />
-                <Eye v-else :size="16" />
+                <EyeOff v-if="showPassword" :size="16" aria-hidden="true" />
+                <Eye v-else :size="16" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -175,10 +186,10 @@ async function handleLogin() {
             </label>
           </div>
 
-          <div v-if="errorMsg" class="err-box" role="alert">{{ errorMsg }}</div>
+          <div v-if="errorMsg" class="err-box" role="alert" aria-live="polite">{{ errorMsg }}</div>
 
           <button type="submit" class="btn btn-primary submit-btn" :disabled="loading">
-            {{ loading ? '正在验证身份...' : '登录系统' }}
+            {{ loading ? '正在验证身份…' : '登录系统' }}
           </button>
         </form>
 
@@ -432,12 +443,37 @@ async function handleLogin() {
   color: var(--ink-muted);
 }
 
+.mobile-brand {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.mb-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.mb-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
 @media (max-width: 960px) {
   .login-page {
     grid-template-columns: 1fr;
   }
   .brand-panel {
     display: none;
+  }
+  .mobile-brand {
+    display: flex;
   }
 }
 </style>
