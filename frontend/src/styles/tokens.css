@@ -421,27 +421,19 @@ h4 {
   background: var(--surface-subtle);
 }
 
-/* Apple & Emil Silky Route & Sheet Transitions (Fast blur-masked exit + staggered card rise) */
+/* Apple & Emil Zero-Wait Route Transitions (Instant unmount + crisp enter rise) */
 .apple-page-enter-active {
-  transition: opacity 220ms var(--ease-apple),
-    transform 240ms var(--ease-apple);
+  transition: opacity 180ms var(--ease-apple),
+    transform 200ms var(--ease-apple);
 }
 
 .apple-page-leave-active {
-  transition: opacity 105ms var(--ease-apple),
-    transform 105ms var(--ease-apple),
-    filter 105ms var(--ease-apple);
+  display: none;
 }
 
 .apple-page-enter-from {
   opacity: 0;
-  transform: translateY(7px);
-}
-
-.apple-page-leave-to {
-  opacity: 0;
-  transform: translateY(-3px) scale(0.996);
-  filter: blur(1.5px);
+  transform: translateY(6px);
 }
 
 @keyframes bentoRise {

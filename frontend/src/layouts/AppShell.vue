@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { prefetchRoute } from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import { fetchHealth, fetchSystemOverview } from '@/api/servMarket'
+import AiCopilotDrawer from '@/components/AiCopilotDrawer.vue'
 import {
   AlertTriangle,
   Award,
@@ -27,6 +29,7 @@ import {
   Radio,
   Search,
   ShieldCheck,
+  Sparkles,
   Tags,
   Users,
   Wallet,
@@ -41,6 +44,7 @@ const auth = useAuthStore()
 const healthUp = ref(true)
 const overdueAlertCount = ref(0)
 const notifyOpen = ref(false)
+const copilotOpen = ref(false)
 const collapsed = ref(localStorage.getItem('cqpb_rail_collapsed') === '1')
 const mobileNavOpen = ref(false)
 
@@ -53,6 +57,38 @@ const navSliderY = ref(0)
 const navSliderH = ref(38)
 const navSliderVisible = ref(false)
 const navSliderAnimated = ref(false)
+const pendingPath = ref<string | null>(null)
+const isNavigating = ref(false)
+let navDelayTimer: number | null = null
+
+const activeNavPath = computed(() => pendingPath.value || route.path)
+
+function onNavClick(to: string) {
+  prefetchRoute(to)
+  if (to !== route.path) {
+    pendingPath.value = to
+    syncNavSlider(true)
+  }
+}
+
+const removeBeforeHook = router.beforeEach((to, from) => {
+  if (to.path !== from.path) {
+    pendingPath.value = to.path
+    if (navDelayTimer !== null) window.clearTimeout(navDelayTimer)
+    navDelayTimer = window.setTimeout(() => {
+      isNavigating.value = true
+    }, 90)
+  }
+})
+
+const removeAfterHook = router.afterEach(() => {
+  if (navDelayTimer !== null) {
+    window.clearTimeout(navDelayTimer)
+    navDelayTimer = null
+  }
+  isNavigating.value = false
+  pendingPath.value = null
+})
 
 const navSliderStyle = computed(() => ({
   transform: `translate3d(0, ${navSliderY.value}px, 0)`,
@@ -85,7 +121,8 @@ const navGroups = [
   {
     label: '总览',
     items: [
-      { to: '/workbench', title: '工作台', icon: LayoutGrid }
+      { to: '/workbench', title: '工作台', icon: LayoutGrid },
+      { to: '/ai-hub', title: 'AI 智能中枢', icon: Sparkles }
     ]
   },
   {
@@ -202,10 +239,14 @@ function onKeydown(e: KeyboardEvent) {
     } else {
       openCmd()
     }
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+    e.preventDefault()
+    copilotOpen.value = !copilotOpen.value
   } else if (e.key === 'Escape') {
     if (cmdOpen.value) cmdOpen.value = false
     if (mobileNavOpen.value) mobileNavOpen.value = false
     if (notifyOpen.value) notifyOpen.value = false
+    if (copilotOpen.value) copilotOpen.value = false
   }
 }
 
@@ -250,6 +291,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('click', onDocClick)
   window.removeEventListener('resize', onResize)
+  if (navDelayTimer !== null) window.clearTimeout(navDelayTimer)
+  removeBeforeHook()
+  removeAfterHook()
 })
 </script>
 
@@ -298,14 +342,17 @@ onBeforeUnmount(() => {
             :key="item.to"
             :to="item.to"
             class="nav-item"
-            :class="{ active: route.path === item.to }"
+            :class="{ active: activeNavPath === item.to }"
             :title="collapsed ? item.title : undefined"
             :aria-current="route.path === item.to ? 'page' : undefined"
+            @mouseenter="prefetchRoute(item.to)"
+            @focus="prefetchRoute(item.to)"
+            @click="onNavClick(item.to)"
           >
             <component
               :is="item.icon"
               :size="16"
-              :stroke-width="route.path === item.to ? 2.15 : 1.75"
+              :stroke-width="activeNavPath === item.to ? 2.15 : 1.75"
               class="nav-ic"
               aria-hidden="true"
             />
@@ -414,6 +461,7 @@ onBeforeUnmount(() => {
     <!-- Main Workspace Viewport -->
     <div class="main">
       <header class="topbar">
+        <div class="route-progress" :class="{ active: isNavigating }" aria-hidden="true"></div>
         <div class="topbar-left">
           <button
             type="button"
@@ -434,6 +482,17 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="topbar-right">
+          <button
+            type="button"
+            class="ai-trigger"
+            aria-label="打开 AI 随行助手"
+            @click="copilotOpen = true"
+          >
+            <Sparkles :size="14" aria-hidden="true" />
+            <span class="ai-lbl">AI 智脑</span>
+            <kbd class="mono">⌘&nbsp;J</kbd>
+          </button>
+
           <button
             type="button"
             class="cmd-trigger"
@@ -509,8 +568,10 @@ onBeforeUnmount(() => {
       <main id="main-content" class="content">
         <div class="content-inner">
           <router-view v-slot="{ Component }">
-            <Transition name="apple-page" mode="out-in">
-              <component :is="Component" :key="route.path" />
+            <Transition name="apple-page">
+              <KeepAlive :include="['WorkbenchView', 'AiHubView']">
+                <component :is="Component" :key="route.path" />
+              </KeepAlive>
             </Transition>
           </router-view>
         </div>
@@ -562,6 +623,8 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </div>
+    <!-- Global AI Copilot Drawer -->
+    <AiCopilotDrawer :open="copilotOpen" @close="copilotOpen = false" />
   </div>
 </template>
 
@@ -902,6 +965,37 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
+.route-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-hydraulic);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--ease-apple);
+}
+
+.route-progress.active {
+  opacity: 1;
+  animation: routeSweep 1.2s var(--ease-apple) infinite;
+}
+
+@keyframes routeSweep {
+  0% {
+    transform: scaleX(0.08) translateX(0);
+  }
+  55% {
+    transform: scaleX(0.65) translateX(25%);
+  }
+  100% {
+    transform: scaleX(1) translateX(100%);
+  }
+}
+
 .topbar-left {
   display: flex;
   align-items: center;
@@ -1179,6 +1273,48 @@ onBeforeUnmount(() => {
 .np-chev {
   color: var(--ink-muted);
   flex-shrink: 0;
+}
+
+.ai-trigger {
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-hydraulic-mid);
+  background: var(--accent-hydraulic-soft);
+  color: var(--accent-hydraulic);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-apple),
+    border-color var(--dur-fast) var(--ease-apple),
+    transform var(--dur-press) var(--ease-apple);
+}
+
+.ai-trigger:hover {
+  background: var(--accent-hydraulic);
+  border-color: var(--accent-hydraulic);
+  color: var(--ink-inverse);
+}
+
+.ai-trigger:active {
+  transform: scale(0.97);
+}
+
+.ai-trigger kbd {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: oklch(100% 0 0 / 0.72);
+  color: var(--ink-secondary);
+}
+
+.ai-trigger:hover kbd {
+  background: oklch(100% 0 0 / 0.18);
+  color: var(--ink-inverse);
 }
 
 .user-pill {

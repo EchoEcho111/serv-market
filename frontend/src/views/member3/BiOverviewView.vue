@@ -1,14 +1,40 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
-import * as echarts from 'echarts'
+import echarts, { type ECharts } from '@/utils/echarts'
 import { fetchBiFullApi } from '@/api/member3'
-import { BarChart3, RefreshCw, ShieldCheck, TrendingUp } from 'lucide-vue-next'
+import { runBiBriefApi, type BiBriefResult } from '@/api/ai'
+import { renderMarkdown } from '@/utils/markdown'
+import { BarChart3, Copy, RefreshCw, ShieldCheck, Sparkles, TrendingUp, X } from 'lucide-vue-next'
 
 type BiPayload = Awaited<ReturnType<typeof fetchBiFullApi>>
 
 const data = ref<BiPayload | null>(null)
 const loading = ref(true)
 const filters = reactive({ areaName: 'ALL', handlerDept: 'ALL' })
+const aiBrief = ref<BiBriefResult | null>(null)
+const aiBriefLoading = ref(false)
+const aiCopied = ref(false)
+
+async function generateAiBrief() {
+  aiBriefLoading.value = true
+  try {
+    aiBrief.value = await runBiBriefApi({
+      areaName: filters.areaName,
+      handlerDept: filters.handlerDept
+    })
+  } finally {
+    aiBriefLoading.value = false
+  }
+}
+
+async function copyBrief() {
+  if (!aiBrief.value) return
+  await navigator.clipboard.writeText(aiBrief.value.briefMarkdown)
+  aiCopied.value = true
+  window.setTimeout(() => {
+    aiCopied.value = false
+  }, 1800)
+}
 
 const trendEl = ref<HTMLDivElement | null>(null)
 const areaEl = ref<HTMLDivElement | null>(null)
@@ -16,7 +42,7 @@ const deptEl = ref<HTMLDivElement | null>(null)
 const agingEl = ref<HTMLDivElement | null>(null)
 const execEl = ref<HTMLDivElement | null>(null)
 
-const charts: echarts.ECharts[] = []
+const charts: ECharts[] = []
 
 function disposeCharts() {
   while (charts.length) {
@@ -243,10 +269,32 @@ onUnmounted(() => {
           <option value="ALL">全部部门</option>
           <option v-for="d in data?.deptOptions || []" :key="d" :value="d">{{ d }}</option>
         </select>
+        <button class="btn" :disabled="aiBriefLoading" @click="generateAiBrief">
+          <Sparkles :size="14" /> {{ aiBriefLoading ? 'AI 分析中…' : 'AI 经营简报' }}
+        </button>
         <button class="btn btn-primary" :disabled="loading" @click="loadBi">
           <RefreshCw :size="14" :class="{ spin: loading }" /> 实时刷新
         </button>
       </div>
+    </section>
+
+    <!-- AI 经营诊断简报展开区 -->
+    <section v-if="aiBrief" class="panel ai-brief-panel">
+      <div class="abp-head">
+        <div class="abp-title">
+          <Sparkles :size="15" />
+          <strong>AI 经营决策复盘简报</strong>
+          <span class="badge badge-info mono">{{ aiBrief.modelUsed }}</span>
+          <span class="abp-time mono">{{ aiBrief.generatedAt }}</span>
+        </div>
+        <div class="abp-ops">
+          <button type="button" class="btn btn-sm" @click="copyBrief">
+            <Copy :size="12" /> {{ aiCopied ? '已复制' : '复制简报' }}
+          </button>
+          <button type="button" class="btn btn-sm" @click="aiBrief = null"><X :size="13" /></button>
+        </div>
+      </div>
+      <div class="abp-body" v-html="renderMarkdown(aiBrief.briefMarkdown)"></div>
     </section>
 
     <!-- 8维KPI遥测带 -->
@@ -375,6 +423,15 @@ onUnmounted(() => {
 .bi-header h2 { margin: 4px 0; font-size: 18px; }
 .bi-header p { margin: 0; font-size: 13px; color: var(--ink-secondary); }
 .bi-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ai-brief-panel { padding: 16px 20px; border-left: 3px solid var(--accent-hydraulic); }
+.abp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px dashed var(--border-hairline); margin-bottom: 10px; }
+.abp-title { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-primary); }
+.abp-time { font-size: 11px; color: var(--ink-muted); }
+.abp-ops { display: flex; gap: 6px; }
+.abp-body { font-size: 13px; line-height: 1.65; color: var(--ink-primary); }
+.abp-body :deep(h3), .abp-body :deep(h4) { margin: 8px 0 6px; font-size: 14px; }
+.abp-body :deep(p) { margin: 0 0 6px; }
+.abp-body :deep(ul), .abp-body :deep(ol) { margin: 4px 0 8px; padding-left: 18px; }
 .kpi-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .k-card { padding: 15px 16px; display: flex; flex-direction: column; gap: 4px; }
 .accent-blue { border-top: 3px solid var(--accent-hydraulic); }

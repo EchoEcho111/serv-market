@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+
+defineOptions({ name: 'WorkbenchView' })
 import { useAuthStore } from '@/stores/auth'
 import { fetchSystemOverview, type DomainCard } from '@/api/servMarket'
 import { searchCompanyInfoApi, type CompanyInfoRow } from '@/api/member1'
@@ -189,7 +191,9 @@ function startNoticeTicker() {
   }, 6000)
 }
 
-onMounted(async () => {
+let hasLoadedOnce = false
+
+async function loadWorkbenchData() {
   try {
     const [overview, contractsRes, arRes, biRes, noticeRes] = await Promise.all([
       fetchSystemOverview(),
@@ -217,11 +221,24 @@ onMounted(async () => {
       notices.value = [...noticeRes.records]
         .sort((a, b) => (b.publishTime || '').localeCompare(a.publishTime || ''))
         .slice(0, 4)
-      activeNoticeIdx.value = 0
-      startNoticeTicker()
+      if (!hasLoadedOnce) {
+        activeNoticeIdx.value = 0
+        startNoticeTicker()
+      }
     }
+    hasLoadedOnce = true
   } finally {
     loading.value = false
+  }
+}
+
+onMounted(() => {
+  loadWorkbenchData()
+})
+
+onActivated(() => {
+  if (hasLoadedOnce) {
+    loadWorkbenchData()
   }
 })
 

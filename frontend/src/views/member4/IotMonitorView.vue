@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import * as echarts from 'echarts'
+import echarts, { type ECharts } from '@/utils/echarts'
 import {
   ackIotAlarmApi,
   exportIotReportApi,
@@ -17,7 +17,9 @@ import {
   type IotMeterPointRow,
   type IotSpaceNodeRow
 } from '@/api/member4'
-import { Activity, AlertOctagon, Calculator, CheckCircle2, Cpu, Download, Flame, Play, RefreshCw, Sliders, X } from 'lucide-vue-next'
+import { runIotAiDiagnoseApi, type IotAiDiagnoseResult } from '@/api/ai'
+import { renderMarkdown } from '@/utils/markdown'
+import { Activity, AlertOctagon, Calculator, CheckCircle2, Copy, Cpu, Download, Flame, Play, RefreshCw, Sliders, Sparkles, X } from 'lucide-vue-next'
 
 const selectedEquip = ref('ALL')
 const serverTime = ref('')
@@ -33,7 +35,7 @@ const activeSubTab = ref<'monitor' | 'report' | 'diagnose'>('monitor')
 const selectedPointCodes = ref<string[]>(['FLOW_CW01', 'POUT_CW01', 'TEMP_CW01', 'V_HEAD_CW01'])
 const granularity = ref<'HOUR' | 'DAY' | 'MONTH'>('HOUR')
 const chartEl = ref<HTMLElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
+let chartInstance: ECharts | null = null
 
 const reportPeriod = ref<'DAILY' | 'WEEKLY' | 'MONTHLY'>('DAILY')
 const reportRows = ref<Array<{
@@ -69,6 +71,26 @@ const manualValue = ref(0)
 const autoPoll = ref(false)
 let pollTimer: number | null = null
 const toast = ref<{ text: string; type: 'ok' | 'err' } | null>(null)
+const aiDiag = ref<IotAiDiagnoseResult | null>(null)
+const aiDiagLoading = ref(false)
+
+async function runAiDeepDiagnose() {
+  aiDiagLoading.value = true
+  try {
+    aiDiag.value = await runIotAiDiagnoseApi({ equipmentNo: selectedEquip.value })
+    notify('AI 多参数联合深度诊断已完成')
+  } catch (e) {
+    notify((e as Error).message, 'err')
+  } finally {
+    aiDiagLoading.value = false
+  }
+}
+
+async function copyAiWorkOrder() {
+  if (!aiDiag.value) return
+  await navigator.clipboard.writeText(aiDiag.value.workOrderDraft)
+  notify('工单转派摘要已复制，可直接粘贴到售后工单')
+}
 
 function notify(text: string, type: 'ok' | 'err' = 'ok') {
   toast.value = { text, type }
@@ -418,10 +440,23 @@ onBeforeUnmount(() => {
               <strong class="mono">{{ diagnosis.healthScore }}</strong>
               <span>健康评分</span>
             </div>
-            <div>
+            <div style="flex: 1">
               <h3 style="margin: 0 0 6px">专家诊断结论：{{ diagnosis.healthLevel }}（对象：{{ diagnosis.equipmentNo }}）</h3>
               <div class="sub mono">诊断引擎扫描时间：{{ diagnosis.diagnosedAt }} · 已结合实时水力/机械参数与4S经验库知识图谱推理</div>
             </div>
+            <button type="button" class="btn btn-primary btn-sm" :disabled="aiDiagLoading" @click="runAiDeepDiagnose">
+              <Sparkles :size="13" /> {{ aiDiagLoading ? 'AI 联合推理中…' : 'AI 大模型深度联合诊断' }}
+            </button>
+          </div>
+
+          <div v-if="aiDiag" class="ai-diag-box">
+            <div class="sec-head">
+              <strong><Sparkles :size="13" style="vertical-align: -2px" /> AI 多传感器联合根因与排故 SOP（{{ aiDiag.modelUsed }}）</strong>
+              <button type="button" class="btn btn-sm" @click="copyAiWorkOrder">
+                <Copy :size="12" /> 复制工单转派摘要
+              </button>
+            </div>
+            <div class="ai-diag-md" v-html="renderMarkdown(aiDiag.diagnosisMarkdown)"></div>
           </div>
 
           <div class="sec-head" style="margin-top: 14px"><strong>① 实时运行根因与处置建议</strong></div>
@@ -514,6 +549,11 @@ onBeforeUnmount(() => {
 .finding-card { padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; border-left: 3px solid var(--signal-emerald); background: var(--signal-emerald-soft); }
 .finding-card.crit { border-left-color: var(--signal-crimson); background: var(--signal-crimson-soft); }
 .case-mini { padding: 10px 12px; border: 1px solid var(--border-hairline); border-radius: 6px; background: var(--surface-subtle); margin-bottom: 8px; font-size: 12px; }
+.ai-diag-box { margin-top: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--accent-hydraulic-mid); background: var(--accent-hydraulic-soft); }
+.ai-diag-md { font-size: 13px; line-height: 1.65; color: var(--ink-primary); }
+.ai-diag-md :deep(h3), .ai-diag-md :deep(h4) { margin: 8px 0 6px; font-size: 14px; }
+.ai-diag-md :deep(p) { margin: 0 0 6px; }
+.ai-diag-md :deep(ul), .ai-diag-md :deep(ol) { margin: 4px 0 8px; padding-left: 18px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .f-item { display: flex; flex-direction: column; gap: 4px; }
 .f-item label { font-size: 12px; font-weight: 600; color: var(--ink-secondary); }

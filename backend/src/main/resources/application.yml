@@ -1,5 +1,9 @@
 server:
   port: 8080
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/xml,text/html,text/plain,text/css,application/javascript
 
 spring:
   application:
@@ -31,6 +35,12 @@ app:
   jwt:
     secret: CqpbServMarketJwtSecretKeyForSpringBoot358AndJava21Security2026!
     expiration-hours: 24
+  ai:
+    provider-code: ${AI_LLM_PROVIDER:DEEPSEEK}
+    base-url: ${AI_LLM_BASE_URL:https://api.deepseek.com/v1}
+    api-key: ${AI_LLM_API_KEY:}
+    model: ${AI_LLM_MODEL:deepseek-chat}
+    temperature: ${AI_LLM_TEMPERATURE:0.35}
 
 springdoc:
   api-docs:

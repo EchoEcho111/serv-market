@@ -64,5 +64,50 @@ class ServMarketApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.kpis.contractCount").value(6))
                 .andExpect(jsonPath("$.data.kpis.overduePlanCount").value(3));
+
+        // 验证大模型智能中枢（配置、RAG问答、选型降库、经营简报、催收函、IoT深度诊断）
+        mockMvc.perform(get("/api/ai/config")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.presets.length()").value(6));
+
+        mockMvc.perform(post("/api/ai/chat")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"汇总当前逾期应收风险\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.reply").isNotEmpty())
+                .andExpect(jsonPath("$.data.citations").isArray());
+
+        mockMvc.perform(post("/api/ai/pump-select")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requirement\":\"高压锅炉给水泵，流量320，扬程180\",\"flowRate\":320,\"headLift\":180,\"maxBudgetWan\":180}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.recommendedProducts").isArray())
+                .andExpect(jsonPath("$.data.matchedStagnants").isArray())
+                .andExpect(jsonPath("$.data.analysisMarkdown").isNotEmpty());
+
+        mockMvc.perform(post("/api/ai/bi-brief")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"areaName\":\"ALL\",\"handlerDept\":\"ALL\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.briefMarkdown").isNotEmpty());
+
+        mockMvc.perform(post("/api/ai/ar-collection-letter")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tone\":\"FORMAL\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.letterMarkdown").isNotEmpty());
+
+        mockMvc.perform(post("/api/ai/iot-diagnose")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"equipmentNo\":\"ALL\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.diagnosisMarkdown").isNotEmpty())
+                .andExpect(jsonPath("$.data.workOrderDraft").isNotEmpty());
     }
 }
