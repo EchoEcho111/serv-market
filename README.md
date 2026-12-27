@@ -28,9 +28,9 @@ cd backend
 mvn spring-boot:run
 ```
 
-- 后端接口地址：`http://localhost:8080`
-- Swagger接口文档：`http://localhost:8080/swagger-ui.html`
-- H2控制台：`http://localhost:8080/h2-console`（JDBC URL：`jdbc:h2:mem:servmarket`，用户名`sa`，密码空）
+- 后端接口地址：`http://localhost:18080`（可通过 `SERVER_PORT` 或 `PORT` 环境变量覆盖，避免与本机 `8080` 项目冲突）
+- Swagger接口文档：`http://localhost:18080/swagger-ui.html`
+- H2控制台：`http://localhost:18080/h2-console`（JDBC URL：`jdbc:h2:mem:servmarket`，用户名`sa`，密码空）
 - 如需切换MySQL 8：先执行`docs/sql/`下对应建表脚本，再运行`mvn spring-boot:run -Dspring-boot.run.profiles=mysql`
 
 ### 2. 启动前端
@@ -41,7 +41,8 @@ pnpm install
 pnpm dev
 ```
 
-- 前端访问地址：`http://localhost:5173`（已配置`/api`反向代理至`http://localhost:8080`）
+- 前端访问地址：`http://localhost:15173`（已配置`/api`反向代理至`http://127.0.0.1:18080`，可通过 `VITE_PORT` / `VITE_BACKEND_PORT` 覆盖）
+- 双击根目录 `一键启动.bat` / `一键停止.bat` 时，脚本默认使用 `18080` / `15173`，若端口仍被占用会自动顺延寻找空闲端口，且停服仅按进程身份停止本项目，绝不误杀其他项目。
 
 ### 3. 内置演示账号
 
@@ -64,3 +65,12 @@ pnpm dev
   - `feat/member3-contract-ar-bi`
   - `feat/member4-aftersales-iot`
 - 约定：**每张数据库表仅由归属成员修改DDL与实体类**，跨模块访问统一通过约定Service/REST接口，避免合并冲突。
+
+## 五、免费公网云托管（Render Free，0元免预付）
+
+仓库已内置多阶段单容器 [Dockerfile](Dockerfile) 与新加坡节点蓝图 [render.yaml](render.yaml)，已针对 Render 512MB 免费实例完成 JVM 低内存调优，并将 Vue 3 前端静态打包进 Spring Boot 单进程托管：
+
+1. 将本仓库推送到你的 GitHub 仓库（公开或私有均可）。
+2. 登录 Render 控制台，选择 **New -> Blueprint**，授权并选中该 GitHub 仓库。
+3. Render 会自动识别 `render.yaml`（`plan: free`、`region: singapore`、`healthCheckPath: /api/system/health`），点击 **Apply** 即可生成公网 HTTPS 地址（如 `https://serv-market-xxxx.onrender.com`），其他电脑与手机均可直接打开访问。
+4. 如需连接外部 MySQL 8，只需在 Render 环境变量中将 `SPRING_PROFILES_ACTIVE` 设为 `cloud,mysql` 并配置 `MYSQL_URL`、`MYSQL_USER`、`MYSQL_PASSWORD`。

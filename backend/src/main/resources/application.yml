@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:${PORT:18080}}
   compression:
     enabled: true
     min-response-size: 1024
@@ -33,7 +33,7 @@ spring:
 
 app:
   jwt:
-    secret: CqpbServMarketJwtSecretKeyForSpringBoot358AndJava21Security2026!
+    secret: ${JWT_SECRET:CqpbServMarketJwtSecretKeyForSpringBoot358AndJava21Security2026!}
     expiration-hours: 24
   ai:
     provider-code: ${AI_LLM_PROVIDER:DEEPSEEK}
